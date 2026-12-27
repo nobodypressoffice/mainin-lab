@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clip Title Generator — MAININ Lab</title>
+<style>
+  :root{
+    --bg:#f6f3ec; --ink:#14120e; --muted:#6e6759; --line:#ddd5c3; --accent:#bc2418;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.45}
+  ::selection{background:var(--accent);color:#fff}
+  .wrap{max-width:880px;margin:0 auto;padding:32px 24px 48px}
+  header{margin-bottom:28px}
+  .brand{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+  h1{margin:6px 0 4px;font-size:22px;font-weight:700;letter-spacing:-.01em}
+  header p{margin:0;font-size:14px;color:var(--muted)}
+  label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+  .input-row{display:flex;gap:8px}
+  input[type=text]{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:6px;
+    background:#fff;color:var(--ink);font:inherit;font-size:16px}
+  input[type=text]::placeholder{color:#b3ab97}
+  input[type=text]:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+  .shuffle{padding:0 18px;border:0;border-radius:6px;cursor:pointer;background:var(--ink);
+    color:var(--bg);font:inherit;font-size:14px;font-weight:700;white-space:nowrap}
+  .shuffle:hover{background:var(--accent)}
+  .examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .examples button{border:1px solid var(--line);border-radius:999px;background:transparent;
+    color:var(--muted);padding:5px 11px;cursor:pointer;font:inherit;font-size:13px}
+  .examples button:hover{color:var(--ink);border-color:var(--muted)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 6px}
+  .cats{display:flex;flex-wrap:wrap;gap:6px}
+  .cats button{border:1px solid var(--line);border-radius:999px;background:transparent;
+    color:var(--ink);padding:6px 13px;cursor:pointer;font:inherit;font-size:13px}
+  .cats button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .copy-actions{display:flex;gap:8px;margin-left:auto}
+  .copy-actions button{border:1px solid var(--line);border-radius:6px;background:transparent;
+    color:var(--ink);padding:7px 13px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+  .copy-actions button:hover{border-color:var(--muted)}
+  .copy-actions button[hidden]{display:none}
+  .copy-actions .done{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media(max-width:640px){.copy-actions{margin-left:0}}
+  ol{list-style:none;margin:0;padding:0}
+  li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;
+    padding:18px 0;border-bottom:1px solid var(--line)}
+  .angle{margin:0 0 3px;font-family:var(--mono);font-size:10px;font-weight:700;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+  .title{margin:0;font-family:var(--serif);font-size:clamp(22px,3.4vw,28px);font-weight:700;
+    letter-spacing:-.015em;line-height:1.18;overflow-wrap:anywhere}
+  .count{margin:6px 0 0;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .row-actions{display:flex;gap:6px;padding-top:3px}
+  .star,.copy{height:36px;border:1px solid var(--line);border-radius:6px;background:transparent;
+    color:var(--ink);font:inherit;cursor:pointer;display:grid;place-items:center;padding:0}
+  .star{width:36px;font-size:15px;color:var(--muted)}
+  .copy{padding:0 13px;font-size:12px;font-weight:700}
+  .star:hover,.copy:hover{border-color:var(--accent);color:var(--accent)}
+  .star[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .copy.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  @media(max-width:520px){li{grid-template-columns:1fr}.row-actions{padding-top:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Mainin Lab</div>
+    <h1>Clip Title Generator</h1>
+    <p>Type details separated by commas, get title ideas.</p>
+  </header>
+
+  <label for="keywords">Keywords</label>
+  <div class="input-row">
+    <input id="keywords" type="text" value="morning run, city sunrise, first marathon" maxlength="140"
+           autocomplete="off" placeholder="e.g. tiny kitchen, ramen, 10 minutes">
+    <button type="button" class="shuffle" id="shuffle">Shuffle ↻</button>
+  </div>
+
+  <div class="examples">
+    <button type="button" data-ex="tiny kitchen, ramen, 10 minutes">tiny kitchen ramen</button>
+    <button type="button" data-ex="skateboard, first ollie, empty parking lot">first ollie</button>
+    <button type="button" data-ex="desk setup, cable mess, one afternoon">desk setup</button>
+    <button type="button" data-ex="guitar practice, finger pain, day 30">guitar practice</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="cats" id="cats" role="group" aria-label="Angle filter">
+      <button type="button" data-cat="all" aria-pressed="true">All</button>
+      <button type="button" data-cat="Curiosity" aria-pressed="false">Curiosity</button>
+      <button type="button" data-cat="Challenge" aria-pressed="false">Challenge</button>
+      <button type="button" data-cat="Story" aria-pressed="false">Story</button>
+      <button type="button" data-cat="Numbers" aria-pressed="false">Numbers</button>
+      <button type="button" data-cat="Contrast" aria-pressed="false">Contrast</button>
+    </div>
+    <div class="copy-actions">
+      <button type="button" id="copyStarred" hidden>Copy starred (0)</button>
+      <button type="button" id="copyAll">Copy all</button>
+    </div>
+  </div>
+
+  <ol id="results" aria-live="polite"></ol>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var input = document.getElementById("keywords");
+  var results = document.getElementById("results");
+  var copyAllBtn = document.getElementById("copyAll");
+  var copyStarredBtn = document.getElementById("copyStarred");
+  var state = { cat: "all", seed: 0, starred: {}, current: [] };
+
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+  function parseKeywords(raw) {
+    var parts = raw.split(/[,\n]/).map(function (p) { return p.trim(); }).filter(Boolean);
+    if (!parts.length) parts = ["my clip"];
+    return {
+      a: parts[0],
+      b: parts[1] || parts[0],
+      c: parts[2] || parts[1] || parts[0],
+      hasB: !!parts[1],
+      hasC: !!parts[2]
+    };
+  }
+
+  /* Each template: [text, needs] — needs: "" any, "b" needs a 2nd detail,
+     "c" needs a 3rd. {a}/{b}/{c} insert keywords, {A} capitalises. */
+  var TEMPLATES = {
+    "Curiosity": [
+      ["The part of {a} nobody shows you", ""],
+      ["What actually happens right before {a}", ""],
+      ["I kept noticing one thing about {a}", ""],
+      ["The detail in {a} I almost missed", ""],
+      ["Why {b} changed how I see {a}", "b"],
+      ["{A}, but from the other side", ""],
+      ["Nobody warned me about {b}", "b"],
+      ["So this is what {a} really looks like", ""]
+    ],
+    "Challenge": [
+      ["30 days of {a}: day one vs. day thirty", ""],
+      ["I gave {a} one week and tracked everything", ""],
+      ["Seven days of {a}, no skipping", ""],
+      ["Can {a} survive a bad week?", ""],
+      ["No shortcuts: {a} from zero", ""],
+      ["I stuck with {a} until it stopped being hard", ""],
+      ["{A} every day until {c}", "c"],
+      ["One rule for {a}: never miss twice", ""]
+    ],
+    "Story": [
+      ["The day {a} stopped being a plan", ""],
+      ["It started with {a}", ""],
+      ["One {a}, start to finish", ""],
+      ["I almost quit {a}. Then {b}.", "b"],
+      ["How {b} turned into {c}", "c"],
+      ["What {c} taught me about {a}", "c"],
+      ["The {a} I will remember", ""],
+      ["From {a} to {c}, honestly", "c"]
+    ],
+    "Numbers": [
+      ["3 mistakes that make {a} harder than it is", ""],
+      ["5 minutes of {a}, uncut", ""],
+      ["1 rule I follow for {a}", ""],
+      ["7 things I check before {a}", ""],
+      ["The 10-second version of {a}", ""],
+      ["2 versions of {a}: which one actually works?", ""],
+      ["{A} in 3 steps, no filler", ""],
+      ["4 small fixes for {b}", "b"]
+    ],
+    "Contrast": [
+      ["{A} vs. {b}: the honest difference", "b"],
+      ["Expectation: {a}. Reality: {b}.", "b"],
+      ["Less {a}, more {b}", "b"],
+      ["Why {a} looks easy and isn't", ""],
+      ["Beginner {a} vs. practiced {a}", ""],
+      ["The quiet version of {a}", ""],
+      ["{A} on a good day vs. a bad day", ""],
+      ["What {a} costs vs. what it gives back", ""]
+    ]
+  };
+  var ANGLES = Object.keys(TEMPLATES);
+
+  function fill(tpl, k) {
+    return tpl
+      .replace(/\{A\}/g, cap(k.a))
+      .replace(/\{a\}/g, k.a)
+      .replace(/\{b\}/g, k.b)
+      .replace(/\{c\}/g, k.c);
+  }
+
+  /* Deterministic shuffle so Shuffle feels fresh but typing stays stable. */
+  function shuffled(arr, seed) {
+    var out = arr.slice();
+    var s = ((seed + 1) * 2654435761) % 4294967296;
+    for (var i = out.length - 1; i > 0; i--) {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      var j = Math.floor((s / 4294967296) * (i + 1));
+      var t = out[i]; out[i] = out[j]; out[j] = t;
+    }
+    /* rotate by seed so every Shuffle visibly changes the picks */
+    var rot = out.length ? seed % out.length : 0;
+    return out.slice(rot).concat(out.slice(0, rot));
+  }
+
+  function buildTitles(k) {
+    var perAngle = state.cat === "all" ? 3 : 8;
+    var angles = state.cat === "all" ? ANGLES : [state.cat];
+    var out = [];
+    angles.forEach(function (angle, ai) {
+      var pool = TEMPLATES[angle].filter(function (t) {
+        return t[1] === "" || (t[1] === "b" && k.hasB) || (t[1] === "c" && k.hasC);
+      });
+      shuffled(pool, state.seed + ai * 7 + 1)
+        .slice(0, perAngle)
+        .forEach(function (t) { out.push({ angle: angle, text: fill(t[0], k) }); });
+    });
+    return out;
+  }
+
+  function copyText(text, btn, doneLabel) {
+    function done() {
+      if (!btn) return;
+      var old = btn.textContent;
+      btn.textContent = doneLabel || "Copied ✓";
+      btn.classList.add("done");
+      setTimeout(function () { btn.textContent = old; btn.classList.remove("done"); }, 1400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { /* leave label */ }
+      ta.remove();
+    }
+  }
+
+  function refreshStarredBtn() {
+    var n = Object.keys(state.starred).filter(function (k) { return state.starred[k]; }).length;
+    copyStarredBtn.hidden = n === 0;
+    copyStarredBtn.textContent = "Copy starred (" + n + ")";
+  }
+
+  function render() {
+    var titles = buildTitles(parseKeywords(input.value));
+    state.current = titles;
+    results.innerHTML = "";
+    titles.forEach(function (t, i) {
+      var li = document.createElement("li");
+
+      var body = document.createElement("div");
+      var angle = document.createElement("p");
+      angle.className = "angle";
+      angle.textContent = t.angle;
+      var title = document.createElement("p");
+      title.className = "title";
+      title.textContent = t.text;
+      var count = document.createElement("p");
+      count.className = "count";
+      count.textContent = t.text.length + " chars" +
+        (t.text.length <= 45 ? " · fits short-form" : t.text.length <= 70 ? " · good length" : " · long");
+      body.appendChild(angle);
+      body.appendChild(title);
+      body.appendChild(count);
+
+      var actions = document.createElement("div");
+      actions.className = "row-actions";
+
+      var star = document.createElement("button");
+      star.type = "button";
+      star.className = "star";
+      star.textContent = "★";
+      star.setAttribute("aria-pressed", state.starred[t.text] ? "true" : "false");
+      star.setAttribute("aria-label", "Star title: " + t.text);
+      star.addEventListener("click", function () {
+        state.starred[t.text] = !state.starred[t.text];
+        star.setAttribute("aria-pressed", state.starred[t.text] ? "true" : "false");
+        refreshStarredBtn();
+      });
+
+      var copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "copy";
+      copy.textContent = "Copy";
+      copy.setAttribute("aria-label", "Copy title: " + t.text);
+      copy.addEventListener("click", function () { copyText(t.text, copy); });
+
+      actions.appendChild(star);
+      actions.appendChild(copy);
+      li.appendChild(body);
+      li.appendChild(actions);
+      results.appendChild(li);
+    });
+    refreshStarredBtn();
+  }
+
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); state.seed++; render(); }
+  });
+  document.getElementById("shuffle").addEventListener("click", function () {
+    state.seed++;
+    render();
+  });
+  Array.prototype.slice.call(document.querySelectorAll(".examples button")).forEach(function (b) {
+    b.addEventListener("click", function () {
+      input.value = b.getAttribute("data-ex");
+      render();
+      input.focus();
+    });
+  });
+  var catBtns = Array.prototype.slice.call(document.querySelectorAll("#cats button"));
+  catBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.cat = b.getAttribute("data-cat");
+      catBtns.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      render();
+    });
+  });
+  copyAllBtn.addEventListener("click", function () {
+    copyText(state.current.map(function (t) { return t.text; }).join("\n"), copyAllBtn);
+  });
+  copyStarredBtn.addEventListener("click", function () {
+    var starred = Object.keys(state.starred).filter(function (k) { return state.starred[k]; });
+    if (starred.length) copyText(starred.join("\n"), copyStarredBtn);
+  });
+
+  render(); /* zero-input demo: 15 titles on first load */
+})();
+</script>
+</body>
+</html>
