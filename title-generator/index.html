@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Chatter, Titled — Protagonist Title Generator</title>
+<meta name="description" content="Someone typed first in chat. Give them a protagonist title worth announcing — certificate included.">
+<style>
+  :root{
+    --bg:#f7f4ec; --card:#fffdf8; --ink:#211c12; --muted:#756c5c;
+    --line:#e2dccf; --accent:#a31f1f; --accent-ink:#fdf6e3;
+    --serif:Georgia,"Times New Roman",Times,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--serif);color:var(--ink);background:var(--bg);min-height:100vh}
+  ::selection{background:var(--accent);color:var(--accent-ink)}
+  main{width:min(760px,100%);margin:0 auto;padding:44px 24px 56px}
+  h1{font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:0}
+  .purpose{font-style:italic;font-size:16px;color:var(--muted);margin:10px 0 0}
+  .controls{margin:34px 0 20px}
+  label{display:block;font-size:11px;font-weight:700;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  input[type="text"]{width:100%;appearance:none;background:transparent;color:var(--ink);
+    border:none;border-bottom:1px solid var(--line);border-radius:0;
+    padding:4px 2px 10px;font-family:var(--serif);font-size:28px;font-style:italic}
+  input[type="text"]::placeholder{color:#b3a888}
+  input[type="text"]:focus{outline:none;border-bottom:2px solid var(--accent)}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}
+  .styles{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{appearance:none;background:none;border:1px solid var(--line);border-radius:999px;
+    color:var(--muted);padding:7px 14px;font-family:var(--serif);font-size:14.5px;cursor:pointer}
+  .chip:hover{border-color:var(--ink);color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+  .chip:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .inks{display:flex;gap:6px;margin-left:auto}
+  .swatch{width:16px;height:16px;border:1px solid rgba(33,28,18,.35);border-radius:50%;cursor:pointer;padding:0}
+  .swatch[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
+  .cert{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:52px 40px 46px;text-align:center}
+  .cert.pop{animation:fade .25s ease-out}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.cert.pop{animation:none}}
+  .name{font-size:clamp(32px,6.6vw,54px);font-weight:700;letter-spacing:.015em;line-height:1.05;
+    margin:0;overflow-wrap:anywhere;text-transform:uppercase}
+  .hereby{font-style:italic;font-size:17px;color:var(--muted);margin:18px 0 0}
+  .title{font-style:italic;font-weight:700;font-size:clamp(26px,5vw,40px);line-height:1.2;
+    color:var(--accent);margin:14px auto 0;max-width:22ch;text-wrap:balance;overflow-wrap:anywhere}
+  .line{font-size:16.5px;line-height:1.6;color:var(--muted);margin:24px auto 0;max-width:48ch}
+  .actions{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:10px;margin-top:18px}
+  .btn{appearance:none;font-family:var(--serif);font-size:14.5px;font-weight:700;
+    padding:14px 8px;cursor:pointer;border:1px solid var(--line);border-radius:999px;
+    background:none;color:var(--ink)}
+  .btn:hover{border-color:var(--ink)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .status{min-height:22px;font-size:14.5px;font-style:italic;font-weight:700;margin:16px 2px 0;color:var(--accent)}
+  @media (max-width:560px){
+    main{padding:32px 18px 44px}
+    .cert{padding:40px 24px 36px}
+    .actions{grid-template-columns:1fr 1fr}
+    .btn.primary{grid-column:1 / -1;padding:17px 8px}
+    .inks{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>First Chatter, Titled</h1>
+  <p class="purpose">A protagonist title for whoever typed first.</p>
+
+  <div class="controls">
+    <label for="nameInput">Name</label>
+    <input type="text" id="nameInput" placeholder="e.g. Alex" maxlength="40"
+           autocomplete="off" autocapitalize="words" spellcheck="false">
+    <div class="row">
+      <div class="styles" id="styles" role="group" aria-label="Title style"></div>
+      <span class="inks" role="group" aria-label="Ink colour">
+        <button class="swatch" type="button" data-accent="#a31f1f" style="background:#a31f1f" aria-label="Red" aria-pressed="true"></button>
+        <button class="swatch" type="button" data-accent="#1d4e9e" style="background:#1d4e9e" aria-label="Ink blue" aria-pressed="false"></button>
+        <button class="swatch" type="button" data-accent="#0e6b45" style="background:#0e6b45" aria-label="Forest green" aria-pressed="false"></button>
+        <button class="swatch" type="button" data-accent="#b02a6e" style="background:#b02a6e" aria-label="Magenta" aria-pressed="false"></button>
+      </span>
+    </div>
+  </div>
+
+  <section class="cert" id="cert" aria-live="polite">
+    <p class="name" id="displayName"></p>
+    <p class="hereby">is hereby titled</p>
+    <p class="title" id="displayTitle"></p>
+    <p class="line" id="displayLine"></p>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" id="againBtn" type="button">New title</button>
+    <button class="btn" id="copyBtn" type="button">Copy title</button>
+    <button class="btn" id="shareBtn" type="button">Copy share text</button>
+    <button class="btn" id="pngBtn" type="button">Download PNG</button>
+  </div>
+  <p class="status" id="status" role="status"></p>
+</main>
+<script>
+"use strict";
+
+/* Quality rule: most titles are hand-written whole, because random
+   role × domain combos produce cringe. The parts banks only combine
+   in patterns that stay grammatical and specific. */
+var STYLES = {
+  "Epic": {
+    full: [
+      "Keeper of the First Light",
+      "Herald of the Opening Bell",
+      "the First to Answer the Silence",
+      "Warden of the Empty Arena",
+      "Bearer of the First Ember",
+      "the One Who Was Here Before Here",
+      "Guardian of the Threshold",
+      "Champion of the Dawn Watch",
+      "the Voice That Broke the Quiet",
+      "Archivist of the Unwritten Chapter",
+      "Sentinel of the Silent Lobby",
+      "the First Signal in the Static",
+      "Sovereign of the Starting Line",
+      "the Lone Beacon of the Morning Gate"
+    ],
+    roles: ["Keeper","Guardian","Herald","Champion","Warden","Sentinel","Bearer","Vanguard"],
+    domains: ["the First Light","the Opening Bell","the Empty Arena","the Dawn Watch","the First Signal","the Unwritten Chapter","the Silent Lobby","the Threshold"],
+    epithets: ["the Unbothered","the Undaunted","the Patient","the Steadfast","the Wide Awake","the First to Arrive"],
+    deeds: [
+      "Arrived before the story began, and the story adjusted.",
+      "Spoke first, so the silence had to retreat.",
+      "Was here before here was a place.",
+      "Opened the gates and held them for everyone else.",
+      "Turned an empty room into an opening scene.",
+      "The chat was quiet. Then history started.",
+      "Heard the first word and answered like a legend.",
+      "Came early. Stayed legendary."
+    ]
+  },
+  "Funny": {
+    full: [
+      "CEO of Showing Up Early",
+      "Mayor of the Empty Chat",
+      "the First Pancake",
+      "Professional Lurker, First Class",
+      "the Alarm Clock Nobody Set",
+      "Director of Typing First",
+      "the Speedrunner of Attendance",
+      "Inspector of the Loading Screen",
+      "the One Who Beat the Streamer Here",
+      "Ambassador of the Waiting Room",
+      "the Chronically Punctual",
+      "Captain of Snack Logistics",
+      "the Human 'First!' Comment",
+      "Supervisor of Vibe Maintenance"
+    ],
+    roles: ["CEO","Manager","Director","Captain","Professor","Inspector","Mayor","Intern"],
+    domains: ["Showing Up Early","the Empty Chat","First Messages","the Waiting Room","the Loading Screen","Snack Logistics","Vibe Maintenance","the Comments Section"],
+    epithets: ["the Chronically Early","the Suspiciously Punctual","the Professional Lurker","the First Pancake","the Alarm Clock"],
+    deeds: [
+      "Arrived so early the stream owed them rent.",
+      "First message, zero hesitation, full main-character energy.",
+      "Beat everyone here, including possibly the streamer.",
+      "Has been in chat since before chat existed.",
+      "Typed first and asked questions never.",
+      "The loading screen knows them by name.",
+      "Punctuality this strong should be studied.",
+      "Showed up early and made it everyone else's problem."
+    ]
+  },
+  "Cozy": {
+    full: [
+      "Keeper of the First Hello",
+      "the Warm Corner of the Internet",
+      "Lantern-Bearer of the Morning Kettle",
+      "the First Friendly Face",
+      "Host of the Cosy Lobby",
+      "the One Who Saved You a Seat",
+      "Guardian of the Welcome Mat",
+      "the Soft Landing",
+      "Tea Maker to the Early Arrivals",
+      "the First Wave Back",
+      "Neighbour to Every New Name",
+      "the Hearth-Keeper of This Chat"
+    ],
+    roles: ["Keeper","Host","Guardian","Lantern-Bearer","Storyteller","Neighbour","Welcomer"],
+    domains: ["the First Hello","the Warm Corner","the Opening Window","the Morning Kettle","the Friendly Doorway","the Cosy Lobby","the Welcome Mat"],
+    epithets: ["the Warm-Hearted","the Gentle","the Welcoming","the Unhurried","the Bright"],
+    deeds: [
+      "Said hello first, and the room got warmer.",
+      "Arrived early and saved everyone a seat.",
+      "The first friendly face of the day.",
+      "Makes an empty chat feel like a kitchen table.",
+      "Brought the good vibes in with them.",
+      "First here, first to make it feel like home.",
+      "Turned waiting time into hanging-out time.",
+      "Proof that the best part of a stream is who shows up."
+    ]
+  },
+  "Villain": {
+    full: [
+      "the Dread Sovereign of the Empty Lobby",
+      "the One Who Types Before the Stream Loads",
+      "the Silence's Worst Enemy",
+      "Tyrant of the First Message",
+      "the Shadow That Arrived Early",
+      "Overlord of the Unread Chat",
+      "the Menace of the Morning",
+      "Devourer of Awkward Pauses",
+      "the Final Boss of Small Talk",
+      "Ruler of the Realm Before Viewers",
+      "the Whisper That Started It All",
+      "Dark Lord of the Loading Screen"
+    ],
+    roles: ["Sovereign","Tyrant","Overlord","Menace","Devourer","Shadow","Warden"],
+    domains: ["the Empty Lobby","the Unread Chat","the First Message","the Awkward Pause","the Realm Before Viewers","the Loading Screen"],
+    epithets: ["the Dread","the Merciless","the Inevitable","the Unannounced","the Patient"],
+    deeds: [
+      "The silence feared them. Rightly.",
+      "Struck before the stream had even loaded.",
+      "No warning. No mercy. Just 'hi'.",
+      "Every empty chat tells stories about them.",
+      "Arrived early, as all great threats do.",
+      "The pause never stood a chance.",
+      "First to type. Last to be forgotten.",
+      "Their reign began with a single message."
+    ]
+  },
+  "Main Character": {
+    full: [
+      "the One the Opening Credits Were Waiting For",
+      "Protagonist of the First Scene",
+      "the Plot Arrives When They Do",
+      "Bearer of Main-Character Energy",
+      "the First Name in the Credits",
+      "the One the Camera Finds First",
+      "Chapter One, Personified",
+      "the Reason the Story Could Start",
+      "the Face on the Poster",
+      "the One With the Theme Song",
+      "the Inciting Incident",
+      "the Name Above the Title"
+    ],
+    roles: ["Protagonist","Lead","Star","Headliner","Face"],
+    domains: ["the First Scene","the Opening Credits","the Poster","Chapter One","the Cold Open"],
+    epithets: ["the Unmistakable","the Inevitable","the One and Only","the Original"],
+    deeds: [
+      "The story could not start until they arrived.",
+      "Walked in and the camera knew where to point.",
+      "First message. First billing. Obviously.",
+      "Everyone else is supporting cast today.",
+      "The opening credits roll for them.",
+      "Arrived first, like the plot demanded.",
+      "Some people enter chat. They make an entrance.",
+      "The theme song was already playing."
+    ]
+  }
+};
+
+var PATTERNS = [
+  function(p){ return p.role + " of " + p.domain; },
+  function(p){ return p.epithet + ", " + p.role + " of " + p.domain; },
+  function(p){ return "the " + p.epithet.replace(/^the /,"") + " " + p.role + " of " + p.domain; }
+];
+
+var state = { style:"Epic", name:"", title:"", line:"" };
+
+var els = {
+  input: document.getElementById("nameInput"),
+  styles: document.getElementById("styles"),
+  cert: document.getElementById("cert"),
+  displayName: document.getElementById("displayName"),
+  displayTitle: document.getElementById("displayTitle"),
+  displayLine: document.getElementById("displayLine"),
+  status: document.getElementById("status"),
+  againBtn: document.getElementById("againBtn"),
+  copyBtn: document.getElementById("copyBtn"),
+  shareBtn: document.getElementById("shareBtn"),
+  pngBtn: document.getElementById("pngBtn")
+};
+
+function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+function setStatus(msg){ els.status.textContent = msg; }
+function cleanName(raw){ return (raw || "").trim().replace(/\s+/g, " ").slice(0, 40); }
+function displayName(){ return state.name || "First Chatter"; }
+
+function makeTitle(){
+  var bank = STYLES[state.style];
+  var title;
+  if (Math.random() < 0.62){
+    title = pick(bank.full);
+  } else {
+    title = pick(PATTERNS)({
+      role: pick(bank.roles),
+      domain: pick(bank.domains),
+      epithet: pick(bank.epithets)
+    });
+  }
+  return { title: title, line: pick(bank.deeds) };
+}
+
+function render(){
+  els.displayName.textContent = displayName();
+  els.displayTitle.textContent = state.title;
+  els.displayLine.textContent = state.line;
+  els.cert.classList.remove("pop");
+  void els.cert.offsetWidth;
+  els.cert.classList.add("pop");
+}
+
+function syncUrl(){
+  try {
+    var params = new URLSearchParams();
+    if (state.name) params.set("name", state.name);
+    params.set("style", state.style);
+    params.set("title", state.title);
+    params.set("line", state.line);
+    var accent = document.documentElement.style.getPropertyValue("--accent").trim();
+    if (accent && accent !== "#a31f1f") params.set("a", accent.replace("#",""));
+    history.replaceState(null, "", location.pathname + "?" + params.toString());
+  } catch (e) { /* file:// — copy still works */ }
+}
+
+function generate(){
+  state.name = cleanName(els.input.value);
+  var next = makeTitle();
+  var guard = 0;
+  while (next.title === state.title && guard < 16){
+    next = makeTitle();
+    guard += 1;
+  }
+  state.title = next.title;
+  state.line = next.line;
+  render();
+  syncUrl();
+  setStatus("");
+}
+
+function copyText(text){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(
+      function(){ return true; },
+      function(){ return fallback(); }
+    );
+  }
+  return Promise.resolve(fallback());
+}
+
+function copyTitle(){
+  var text = displayName() + ", " + state.title + " — " + state.line;
+  copyText(text).then(function(ok){
+    setStatus(ok ? "Title copied — announce it." : "Copy failed. Select the certificate text to copy it manually.");
+  });
+}
+
+function copyShare(){
+  syncUrl();
+  var text = "CERTIFICATE — " + displayName() + ", " + state.title + "\n" + state.line + "\n" + location.href;
+  copyText(text).then(function(ok){
+    setStatus(ok ? "Share text copied — the link opens this exact title." : "Copy failed. Copy the address bar link to share this title.");
+  });
+}
+
+/* PNG certificate, drawn to match the page. 1200×800, offline. */
+function wrapText(ctx, text, maxWidth){
+  var words = text.split(" ");
+  var lines = [];
+  var cur = "";
+  words.forEach(function(w){
+    var test = cur ? cur + " " + w : w;
+    if (ctx.measureText(test).width > maxWidth && cur){
+      lines.push(cur);
+      cur = w;
+    } else {
+      cur = test;
+    }
+  });
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function downloadPng(){
+  var W = 1200, H = 800;
+  var canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext("2d");
+  var accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#a31f1f";
+
+  ctx.fillStyle = "#f7f4ec"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#fffdf8"; ctx.fillRect(60, 60, W - 120, H - 120);
+  ctx.strokeStyle = "#e2dccf"; ctx.lineWidth = 2;
+  ctx.strokeRect(60, 60, W - 120, H - 120);
+
+  ctx.textAlign = "center";
+  var name = displayName().toUpperCase();
+  var nameSize = 84;
+  ctx.fillStyle = "#211c12";
+  do {
+    ctx.font = "700 " + nameSize + "px Georgia, 'Times New Roman', serif";
+    nameSize -= 4;
+  } while (ctx.measureText(name).width > W - 320 && nameSize > 30);
+  ctx.fillText(name, W / 2, 250);
+
+  ctx.fillStyle = "#756c5c";
+  ctx.font = "italic 30px Georgia, serif";
+  ctx.fillText("is hereby titled", W / 2, 312);
+
+  ctx.fillStyle = accent;
+  ctx.font = "italic 700 56px Georgia, serif";
+  var titleLines = wrapText(ctx, state.title, W - 360).slice(0, 3);
+  var y = 392;
+  titleLines.forEach(function(l){ ctx.fillText(l, W / 2, y); y += 64; });
+
+  ctx.fillStyle = "#756c5c";
+  ctx.font = "26px Georgia, serif";
+  var lineLines = wrapText(ctx, state.line, W - 420).slice(0, 2);
+  y += 14;
+  lineLines.forEach(function(l){ ctx.fillText(l, W / 2, y); y += 36; });
+
+  var a = document.createElement("a");
+  a.download = "title-" + displayName().toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".png";
+  a.href = canvas.toDataURL("image/png");
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setStatus("PNG downloaded.");
+}
+
+/* Style tabs */
+Object.keys(STYLES).forEach(function(style){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "chip";
+  b.textContent = style;
+  b.setAttribute("aria-pressed", style === state.style ? "true" : "false");
+  b.addEventListener("click", function(){
+    state.style = style;
+    Array.prototype.forEach.call(els.styles.children, function(chip){
+      chip.setAttribute("aria-pressed", chip.textContent === style ? "true" : "false");
+    });
+    generate();
+  });
+  els.styles.appendChild(b);
+});
+
+/* Accent presets */
+var swatches = document.querySelectorAll(".swatch");
+function setAccent(hex){
+  document.documentElement.style.setProperty("--accent", hex);
+  Array.prototype.forEach.call(swatches, function(s){
+    s.setAttribute("aria-pressed", s.getAttribute("data-accent") === hex ? "true" : "false");
+  });
+  syncUrl();
+}
+Array.prototype.forEach.call(swatches, function(s){
+  s.addEventListener("click", function(){ setAccent(s.getAttribute("data-accent")); });
+});
+
+els.againBtn.addEventListener("click", generate);
+els.copyBtn.addEventListener("click", copyTitle);
+els.shareBtn.addEventListener("click", copyShare);
+els.pngBtn.addEventListener("click", downloadPng);
+els.input.addEventListener("keydown", function(e){
+  if (e.key === "Enter"){ e.preventDefault(); generate(); }
+});
+els.input.addEventListener("input", function(){
+  state.name = cleanName(els.input.value);
+  els.displayName.textContent = displayName();
+  syncUrl();
+});
+
+/* Init: shared link restores that exact title; otherwise a
+   zero-input demo certificate is already on screen. */
+(function init(){
+  var params = new URLSearchParams(location.search);
+  var accent = params.get("a");
+  if (accent && /^[0-9a-fA-F]{6}$/.test(accent)) setAccent("#" + accent.toLowerCase());
+  var style = params.get("style");
+  if (style && STYLES[style]){
+    state.style = style;
+    Array.prototype.forEach.call(els.styles.children, function(chip){
+      chip.setAttribute("aria-pressed", chip.textContent === style ? "true" : "false");
+    });
+  }
+  var sharedTitle = (params.get("title") || "").slice(0, 160);
+  var sharedName = cleanName(params.get("name") || "");
+  if (sharedTitle){
+    state.name = sharedName;
+    els.input.value = sharedName;
+    state.title = sharedTitle;
+    state.line = (params.get("line") || "").slice(0, 200) || pick(STYLES[state.style].deeds);
+    render();
+    setStatus("Shared certificate loaded. Issue another to make your own.");
+  } else {
+    if (sharedName) els.input.value = sharedName;
+    generate();
+  }
+})();
+</script>
+</body>
+</html>
