@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stream Schedule Poster — MAININ Lab</title>
+<meta name="description" content="Set a weekly stream schedule as a poster and download the PNG: 4 templates, 3 sizes, your colors and timezone. Offline, no watermark.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#F5F2EA;--sheet:#FFFDF4;--ink:#141310;--ink2:#7A7668;--rule:#D9D4C6;--accent:#E4572E;
+    --sans:'Helvetica Neue',Helvetica,Arial,sans-serif;
+    --cond:'Arial Narrow','Helvetica Neue',Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.45}
+  ::selection{background:var(--ink);color:var(--bg)}
+  button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .wrap{max-width:1180px;margin:0 auto;padding:36px 20px 72px}
+  header{margin-bottom:32px}
+  .brand{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink2)}
+  .brand span{color:var(--accent)}
+  h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin-top:6px}
+  .purpose{color:var(--ink2);font-size:14px;margin-top:2px}
+  .grid{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:56px;align-items:start}
+  @media(max-width:980px){.grid{grid-template-columns:1fr;gap:40px}}
+  .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink2);margin:36px 0 14px}
+  .lbl:first-child{margin-top:0}
+  .templates{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:520px){.templates{grid-template-columns:repeat(2,1fr)}}
+  .tpl{text-align:left;padding:0}
+  .tpl .thumb{display:block;height:76px;overflow:hidden;position:relative;margin-bottom:7px;outline:1px solid var(--rule);outline-offset:-1px}
+  .tpl:hover .thumb{outline-color:var(--ink2)}
+  .tpl[aria-pressed="true"] .thumb{outline:2px solid var(--accent);outline-offset:-2px}
+  .tpl .tname{font-size:13px;font-weight:600;display:block}
+  .tpl[aria-pressed="true"] .tname{color:var(--accent)}
+  .thumb i{position:absolute;display:block}
+  .thumb .bar{left:9px;right:9px;height:8px}
+  .th-neon{background:#171233}
+  .th-neon::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:#FFB454}
+  .th-neon .bar{background:transparent;border:1.5px solid rgba(255,255,255,.45)}
+  .th-neon .ttl{left:9px;top:15px;width:56%;height:11px;background:#FFB454}
+  .th-paper{background:#F4EFE6}
+  .th-paper .bar{background:transparent;border-bottom:1.5px solid #C9BFA6;height:10px}
+  .th-paper .ttl{left:9px;top:9px;width:62%;height:13px;background:#17130C}
+  .th-paper .dot{right:9px;top:7px;width:18px;height:18px;border-radius:50%;border:2.5px solid #E4572E}
+  .th-bold{background:#FFD60A}
+  .th-bold .bar{background:#111;height:10px}
+  .th-bold .ttl{left:0;top:8px;width:80%;height:16px;background:#111}
+  .th-soft{background:#FDE7F1}
+  .th-soft .bar{background:#FFFFFF;border:1.5px solid #E8B7CC;height:12px}
+  .th-soft .ttl{left:9px;top:9px;width:56%;height:11px;background:#FF7BAC}
+  label.f{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink2);margin:0 0 6px}
+  .field{margin-bottom:14px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:520px){.two{grid-template-columns:1fr}}
+  input[type=text],input[type=time],select{width:100%;background:var(--sheet);border:1px solid var(--rule);
+    color:var(--ink);padding:10px 12px;font:inherit;font-size:15px;min-width:0;border-radius:0}
+  input[type=text]:focus,input[type=time]:focus,select:focus{border-color:var(--ink);outline:none}
+  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23141310' stroke-width='2.4'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 13px center;padding-right:36px}
+  input[type=time]{font-family:var(--mono);font-size:13.5px;padding:9px 8px}
+  .presets{display:flex;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .presets .plbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-right:11px}
+  .presets button{border:1px solid var(--rule);border-left-width:0;padding:8px 14px;
+    font-family:var(--mono);font-size:11.5px;color:var(--ink2)}
+  .presets button:first-of-type{border-left-width:1px}
+  .presets button:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .srow{display:grid;grid-template-columns:44px 54px 112px minmax(0,1fr);gap:9px;align-items:center;margin-bottom:9px}
+  @media(max-width:520px){.srow{grid-template-columns:38px 48px 100px minmax(0,1fr);gap:7px}}
+  .srow .day{font-family:var(--cond);font-weight:700;font-size:18px;letter-spacing:.04em}
+  .srow.off .day{color:var(--ink2);text-decoration:line-through;text-decoration-thickness:2px}
+  .srow.off input[type=time],.srow.off input[type=text]{opacity:.35}
+  .switch{position:relative;width:50px;height:30px;flex:none;display:block}
+  @media(max-width:520px){.switch{width:44px}}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+  .switch .track{position:absolute;inset:0;border:1px solid var(--rule);display:grid;place-items:center;
+    font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--ink2)}
+  .switch .track::before{content:"OFF"}
+  .switch input:checked + .track{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .switch input:checked + .track::before{content:"ON"}
+  .switch input:focus-visible + .track{outline:2px solid var(--accent);outline-offset:2px}
+  .seg{display:inline-flex;border:1px solid var(--rule);flex-wrap:wrap}
+  .seg button{padding:8px 13px;font-family:var(--mono);font-size:12px;color:var(--ink2)}
+  .seg button:hover{color:var(--ink)}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .ctl-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:14px}
+  .ctl-row .clbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);width:52px;flex:none}
+  #fontSeg button[data-font="serif"]{font-family:Georgia,serif;font-size:14px}
+  #fontSeg button[data-font="display"]{font-family:'Arial Black',Impact,sans-serif;font-size:11px}
+  .colors{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:4px}
+  @media(max-width:520px){.colors{grid-template-columns:1fr}}
+  .colors .sw{display:flex;align-items:center;gap:10px;min-width:0}
+  .colors input[type=color]{width:38px;height:42px;border:1px solid var(--rule);background:none;padding:0;cursor:pointer;flex:none;border-radius:0}
+  .colors input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  .colors input[type=color]::-webkit-color-swatch{border:0;border-radius:0}
+  .colors .cname{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+  .colors .chex{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;margin-top:1px}
+  .preview-col{position:sticky;top:36px}
+  @media(max-width:980px){.preview-col{position:static}}
+  canvas#poster{display:block;max-width:100%;height:auto;background:#fff;outline:1px solid var(--rule)}
+  canvas#poster.portrait{width:min(100%,500px)}
+  canvas#poster.square{width:min(100%,540px)}
+  canvas#poster.landscape{width:100%}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);padding:11px 18px;
+    font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+  .btn:hover{background:var(--ink);color:var(--bg)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#FFF6EC}
+  .btn.primary:hover{background:var(--ink);border-color:var(--ink)}
+  .btn svg{width:15px;height:15px;flex:none}
+  .size-note{font-family:var(--mono);font-size:12px;color:var(--ink2);margin-left:auto}
+  .toast{position:fixed;left:20px;bottom:20px;transform:translateY(14px);opacity:0;pointer-events:none;
+    background:var(--ink);color:var(--bg);padding:11px 16px;font-family:var(--mono);font-size:12.5px;
+    transition:all .22s cubic-bezier(.22,1,.36,1);z-index:50;max-width:calc(100vw - 40px);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">MAININ <span>LAB</span></div>
+    <h1>Schedule Poster</h1>
+    <p class="purpose">Weekly stream schedule as a poster. Download the PNG — no watermark, no upload.</p>
+  </header>
+
+  <div class="grid">
+    <section aria-label="Poster settings">
+      <div class="lbl">Template</div>
+      <div class="templates" id="templates">
+        <button type="button" class="tpl" data-template="neon" aria-pressed="true">
+          <span class="thumb th-neon"><i class="ttl"></i>
+            <i class="bar" style="top:32px"></i><i class="bar" style="top:45px"></i><i class="bar" style="top:58px"></i></span>
+          <span class="tname">Midnight</span>
+        </button>
+        <button type="button" class="tpl" data-template="paper" aria-pressed="false">
+          <span class="thumb th-paper"><i class="dot"></i><i class="ttl"></i>
+            <i class="bar" style="top:32px"></i><i class="bar" style="top:45px"></i><i class="bar" style="top:58px"></i></span>
+          <span class="tname">Paper</span>
+        </button>
+        <button type="button" class="tpl" data-template="bold" aria-pressed="false">
+          <span class="thumb th-bold"><i class="ttl"></i>
+            <i class="bar" style="top:34px"></i><i class="bar" style="top:49px"></i><i class="bar" style="top:64px"></i></span>
+          <span class="tname">Bold Block</span>
+        </button>
+        <button type="button" class="tpl" data-template="soft" aria-pressed="false">
+          <span class="thumb th-soft"><i class="ttl"></i>
+            <i class="bar" style="top:32px"></i><i class="bar" style="top:49px"></i><i class="bar" style="top:66px"></i></span>
+          <span class="tname">Soft</span>
+        </button>
+      </div>
+
+      <div class="lbl">Details</div>
+      <div class="two">
+        <div class="field">
+          <label class="f" for="channel">Channel name</label>
+          <input type="text" id="channel" value="NovaPlays" maxlength="32" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="f" for="subtitle">Subtitle / handle</label>
+          <input type="text" id="subtitle" value="@novaplays — live on Twitch" maxlength="48" autocomplete="off">
+        </div>
+      </div>
+      <div class="two">
+        <div class="field">
+          <label class="f" for="tz">Timezone</label>
+          <select id="tz">
+            <option value="JST (UTC+9)" selected>JST — Tokyo (UTC+9)</option>
+            <option value="KST (UTC+9)">KST — Seoul (UTC+9)</option>
+            <option value="AEST (UTC+10)">AEST — Sydney (UTC+10)</option>
+            <option value="IST (UTC+5:30)">IST — India (UTC+5:30)</option>
+            <option value="GST (UTC+4)">GST — Dubai (UTC+4)</option>
+            <option value="CET (UTC+1)">CET — Berlin / Paris (UTC+1)</option>
+            <option value="GMT (UTC+0)">GMT — London (UTC+0)</option>
+            <option value="BRT (UTC−3)">BRT — São Paulo (UTC−3)</option>
+            <option value="EST (UTC−5)">EST — New York (UTC−5)</option>
+            <option value="CST (UTC−6)">CST — Chicago (UTC−6)</option>
+            <option value="MST (UTC−7)">MST — Denver (UTC−7)</option>
+            <option value="PST (UTC−8)">PST — Los Angeles (UTC−8)</option>
+            <option value="UTC">UTC</option>
+            <option value="__custom">Custom…</option>
+          </select>
+        </div>
+        <div class="field" id="tzCustomField" hidden>
+          <label class="f" for="tzCustom">Custom timezone</label>
+          <input type="text" id="tzCustom" value="MY TIME" maxlength="24" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="f">Clock</label>
+          <div class="seg" id="timeFmt" role="group" aria-label="Time format">
+            <button type="button" data-fmt="24" aria-pressed="true">24h · 19:00</button>
+            <button type="button" data-fmt="12" aria-pressed="false">12h · 7 PM</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lbl">Week</div>
+      <div class="presets">
+        <span class="plbl">Preset</span>
+        <button type="button" data-preset="streamer">Streamer</button>
+        <button type="button" data-preset="creator">Creator</button>
+        <button type="button" data-preset="coach">Coach</button>
+      </div>
+      <div id="rows"></div>
+
+      <div class="lbl">Style</div>
+      <div class="ctl-row">
+        <span class="clbl">Size</span>
+        <div class="seg" id="aspectSeg" role="group" aria-label="Poster size">
+          <button type="button" data-aspect="portrait" aria-pressed="true">4:5 Post</button>
+          <button type="button" data-aspect="landscape" aria-pressed="false">16:9 Banner</button>
+          <button type="button" data-aspect="square" aria-pressed="false">1:1 Square</button>
+        </div>
+      </div>
+      <div class="ctl-row">
+        <span class="clbl">Font</span>
+        <div class="seg" id="fontSeg" role="group" aria-label="Poster font">
+          <button type="button" data-font="modern" aria-pressed="true">Modern</button>
+          <button type="button" data-font="serif" aria-pressed="false">Serif</button>
+          <button type="button" data-font="mono" aria-pressed="false">Mono</button>
+          <button type="button" data-font="display" aria-pressed="false">Display</button>
+        </div>
+      </div>
+      <div class="colors">
+        <div class="sw"><input type="color" id="cBg" value="#171233" aria-label="Background color">
+          <div><div class="cname">Background</div><div class="chex" id="cBgHex">#171233</div></div></div>
+        <div class="sw"><input type="color" id="cAccent" value="#ffb454" aria-label="Accent color">
+          <div><div class="cname">Accent</div><div class="chex" id="cAccentHex">#FFB454</div></div></div>
+        <div class="sw"><input type="color" id="cText" value="#ffffff" aria-label="Text color">
+          <div><div class="cname">Text</div><div class="chex" id="cTextHex">#FFFFFF</div></div></div>
+      </div>
+    </section>
+
+    <section class="preview-col" aria-label="Poster preview">
+      <canvas id="poster" class="portrait" width="1080" height="1350"></canvas>
+      <div class="actions">
+        <button class="btn primary" id="download" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></svg>
+          Download PNG
+        </button>
+        <button class="btn" id="copyImg" type="button">Copy image</button>
+        <span class="size-note" id="sizeNote">1080 × 1350 px</span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================== state ============================== */
+  var DAYS = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
+  var SIZES = {
+    portrait:{ w:1080, h:1350, label:'1080 × 1350 px' },
+    landscape:{ w:1920, h:1080, label:'1920 × 1080 px' },
+    square:{ w:1350, h:1350, label:'1350 × 1350 px' }
+  };
+  var FONTS = {
+    modern:'-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif',
+    serif:'Georgia,"Times New Roman",serif',
+    mono:'ui-monospace,"SF Mono",Menlo,Consolas,monospace',
+    display:'"Arial Black",Impact,Helvetica,sans-serif'
+  };
+  var TEMPLATES = {
+    neon:  { bg:'#171233', accent:'#FFB454', text:'#FFFFFF', font:'modern' },
+    paper: { bg:'#F4EFE6', accent:'#E4572E', text:'#17130C', font:'serif' },
+    bold:  { bg:'#FFD60A', accent:'#111111', text:'#111111', font:'display' },
+    soft:  { bg:'#FDE7F1', accent:'#FF7BAC', text:'#3A2438', font:'modern' }
+  };
+  var PRESETS = {
+    streamer:{ channel:'NovaPlays', subtitle:'@novaplays — live on Twitch',
+      days:[['19:00','Ranked grind',1],['','',0],['19:00','Story game — Part 4',1],
+            ['20:00','Viewer games',1],['21:00','Horror night',1],['15:00','Long stream + Q&A',1],['','',0]] },
+    creator:{ channel:'Mina Makes', subtitle:'New videos every week',
+      days:[['18:00','New video drops',1],['','',0],['20:00','Live drawing session',1],
+            ['','',0],['18:00','New video drops',1],['14:00','Studio tour + chat',1],['10:00','Slow Sunday sketch',1]] },
+    coach:{ channel:'Fit with Ren', subtitle:'Live classes — all levels welcome',
+      days:[['07:00','Morning HIIT · 30 min',1],['19:00','Strength basics',1],['07:00','Mobility + stretch',1],
+            ['19:00','Core circuit',1],['07:00','Full-body burn',1],['10:00','Weekend long session',1],['','',0]] }
+  };
+
+  var state = {
+    template:'neon', aspect:'portrait', font:'modern', timeFmt:'24',
+    days: PRESETS.streamer.days.map(function(d){ return { time:d[0], title:d[1], on:!!d[2] }; })
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var channelEl=$('channel'), subtitleEl=$('subtitle'), tzEl=$('tz'), tzCustomEl=$('tzCustom');
+  var cBg=$('cBg'), cAccent=$('cAccent'), cText=$('cText');
+  var canvas=$('poster'), ctx=canvas.getContext('2d');
+  var toastEl=$('toast'), toastTimer=null;
+
+  function toast(msg){
+    toastEl.textContent=msg; toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+  }
+
+  /* ============================== schedule rows ============================== */
+  var rowEls=[];
+  function buildRows(){
+    var wrap=$('rows'); wrap.innerHTML=''; rowEls=[];
+    state.days.forEach(function(d,i){
+      var row=document.createElement('div');
+      row.className='srow'+(d.on?'':' off');
+      var day=document.createElement('span'); day.className='day'; day.textContent=DAYS[i];
+      var sw=document.createElement('label'); sw.className='switch';
+      var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=d.on;
+      cb.setAttribute('aria-label', DAYS[i]+' on or off');
+      var track=document.createElement('span'); track.className='track';
+      sw.appendChild(cb); sw.appendChild(track);
+      var time=document.createElement('input'); time.type='time'; time.value=d.time||'19:00';
+      time.setAttribute('aria-label', DAYS[i]+' time');
+      var title=document.createElement('input'); title.type='text'; title.value=d.title;
+      title.placeholder='Stream title'; title.maxLength=48;
+      title.setAttribute('aria-label', DAYS[i]+' title');
+      cb.addEventListener('change',function(){
+        state.days[i].on=cb.checked;
+        row.classList.toggle('off', !cb.checked);
+        draw();
+      });
+      time.addEventListener('input',function(){ state.days[i].time=time.value; draw(); });
+      title.addEventListener('input',function(){ state.days[i].title=title.value; draw(); });
+      row.appendChild(day); row.appendChild(sw); row.appendChild(time); row.appendChild(title);
+      wrap.appendChild(row);
+      rowEls.push({cb:cb,time:time,title:title,row:row});
+    });
+  }
+  function syncRows(){
+    state.days.forEach(function(d,i){
+      rowEls[i].cb.checked=d.on;
+      rowEls[i].time.value=d.time||'19:00';
+      rowEls[i].title.value=d.title;
+      rowEls[i].row.classList.toggle('off', !d.on);
+    });
+  }
+
+  /* ============================== helpers ============================== */
+  function hexToRgba(hex,a){
+    var n=parseInt(hex.slice(1),16);
+    return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
+  }
+  function mix(hex1,hex2,t){
+    function p(h){ var n=parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; }
+    var a=p(hex1), b=p(hex2);
+    return 'rgb('+a.map(function(v,i){ return Math.round(v+(b[i]-v)*t); }).join(',')+')';
+  }
+  function luminance(hex){
+    var n=parseInt(hex.slice(1),16);
+    function lin(v){ v/=255; return v<=0.04045? v/12.92 : Math.pow((v+0.055)/1.055,2.4); }
+    return 0.2126*lin((n>>16)&255)+0.7152*lin((n>>8)&255)+0.0722*lin(n&255);
+  }
+  function inkOn(hex){ return luminance(hex)>0.32 ? '#141414' : '#FFFFFF'; }
+
+  function fontStr(weight,px,style){
+    return (style?style+' ':'')+weight+' '+px+'px '+FONTS[state.font];
+  }
+  function fitPx(text,weight,startPx,maxWidth,style){
+    var px=startPx;
+    while(px>16){
+      ctx.font=fontStr(weight,px,style);
+      if(ctx.measureText(text).width<=maxWidth) break;
+      px-=3;
+    }
+    ctx.font=fontStr(weight,px,style);
+    return px;
+  }
+  function truncate(text,maxWidth){
+    if(ctx.measureText(text).width<=maxWidth) return text;
+    var t=text;
+    while(t.length>1 && ctx.measureText(t+'…').width>maxWidth) t=t.slice(0,-1);
+    return t+'…';
+  }
+  function fmtTime(t){
+    if(!t) return '';
+    var parts=t.split(':'), hh=parseInt(parts[0],10), mm=parts[1]||'00';
+    if(state.timeFmt==='24') return (hh<10?'0':'')+hh+':'+mm;
+    var ap=hh>=12?'PM':'AM', h12=hh%12; if(h12===0)h12=12;
+    return h12+(mm==='00'?'':':'+mm)+' '+ap;
+  }
+  function tzLabel(){
+    return tzEl.value==='__custom' ? (tzCustomEl.value.trim()||'LOCAL TIME') : tzEl.value;
+  }
+  function data(){
+    return {
+      channel:(channelEl.value.trim()||'Your Channel'),
+      subtitle:subtitleEl.value.trim(),
+      tz:tzLabel(),
+      bg:cBg.value, accent:cAccent.value, text:cText.value,
+      days:state.days.map(function(d,i){
+        return { day:DAYS[i], on:d.on, time:fmtTime(d.time), title:d.title.trim() };
+      })
+    };
+  }
+
+  /* ============================== poster rendering ==============================
+     One layout engine, four skins. Metrics derive from canvas size so the
+     same design holds at 4:5, 16:9 and 1:1. */
+  function draw(){
+    var size=SIZES[state.aspect];
+    if(canvas.width!==size.w || canvas.height!==size.h){
+      canvas.width=size.w; canvas.height=size.h;
+      canvas.className=state.aspect;
+      $('sizeNote').textContent=size.label;
+    }
+    var d=data(), W=canvas.width, H=canvas.height;
+    var land = W>H;
+    var pad = Math.round(W*(land?0.055:0.078));
+    var headH = Math.round(H*(land?0.235:0.205));
+    var footH = Math.round(H*0.075);
+    var rowsTop = headH, rowsH = H-headH-footH;
+    var gap = Math.round(rowsH*0.018);
+    var rowH = (rowsH-gap*6)/7;
+    var u = rowH/120; // unit scale tied to row height
+
+    ctx.clearRect(0,0,W,H);
+    ctx.textBaseline='alphabetic';
+    ctx.textAlign='left';
+
+    var skin = {
+      neon:{
+        bg:function(){
+          ctx.fillStyle=d.bg; ctx.fillRect(0,0,W,H);
+          ctx.fillStyle=d.accent; ctx.fillRect(0,0,W,Math.max(10,H*0.012));
+          ctx.fillRect(0,0,Math.max(10,W*0.012),H);
+          // registration ticks down the right edge
+          ctx.fillStyle=hexToRgba(d.text,0.35);
+          for(var y=headH;y<H-footH;y+=Math.round(72*u)+24) ctx.fillRect(W-pad*0.55,y,pad*0.3,3);
+        },
+        kicker:d.accent, channel:d.text, sub:hexToRgba(d.text,0.72),
+        row:function(x,y,w,h,day){
+          ctx.strokeStyle=hexToRgba(d.text,day.on?0.4:0.18); ctx.lineWidth=2.5;
+          ctx.strokeRect(x+1.25,y+1.25,w-2.5,h-2.5);
+          if(day.on){ ctx.fillStyle=d.accent; ctx.fillRect(x,y,13*u,h); }
+        },
+        dayColor:function(day){ return day.on?d.accent:hexToRgba(d.text,0.4); },
+        timePill:true, titleColor:hexToRgba(d.text,0.92),
+        offColor:hexToRgba(d.text,0.42), foot:hexToRgba(d.text,0.6),
+        upper:true, italic:false
+      },
+      paper:{
+        bg:function(){
+          ctx.fillStyle=d.bg; ctx.fillRect(0,0,W,H);
+          // oversized outline circle, top right
+          ctx.strokeStyle=d.accent; ctx.lineWidth=Math.max(3,H*0.004);
+          ctx.beginPath(); ctx.arc(W-pad*0.4,headH*0.42,headH*0.52,0,Math.PI*2); ctx.stroke();
+          ctx.fillStyle=d.accent;
+          ctx.beginPath(); ctx.arc(W-pad*0.4,headH*0.42,headH*0.07,0,Math.PI*2); ctx.fill();
+          ctx.strokeStyle=hexToRgba(d.text,0.85); ctx.lineWidth=2.5;
+          ctx.beginPath(); ctx.moveTo(pad,headH-14*u); ctx.lineTo(W-pad,headH-14*u); ctx.stroke();
+        },
+        kicker:d.accent, channel:d.text, sub:hexToRgba(d.text,0.62),
+        row:function(x,y,w,h){
+          ctx.strokeStyle=hexToRgba(d.text,0.22); ctx.lineWidth=1.8;
+          ctx.beginPath(); ctx.moveTo(x,y+h); ctx.lineTo(x+w,y+h); ctx.stroke();
+        },
+        dayColor:function(day){ return day.on?d.accent:hexToRgba(d.text,0.38); },
+        timePill:false, titleColor:d.text,
+        offColor:hexToRgba(d.text,0.4), foot:hexToRgba(d.text,0.55),
+        upper:false, italic:true
+      },
+      bold:{
+        bg:function(){
+          ctx.fillStyle=d.bg; ctx.fillRect(0,0,W,H);
+          // giant ghost word
+          ctx.save();
+          ctx.font=fontStr(900,H*0.30);
+          ctx.strokeStyle=hexToRgba(d.accent,0.16); ctx.lineWidth=3;
+          ctx.textAlign='right';
+          ctx.strokeText('WEEKLY',W-pad*0.4,H*0.985);
+          ctx.restore(); ctx.textAlign='left';
+          ctx.fillStyle=d.accent; ctx.fillRect(0,0,W,Math.max(12,H*0.016));
+        },
+        kicker:d.accent, channel:d.text, sub:hexToRgba(d.text,0.75),
+        row:function(x,y,w,h,day){
+          if(day.on){ ctx.fillStyle=d.accent; ctx.fillRect(x,y,w,h); }
+          else{
+            ctx.strokeStyle=hexToRgba(d.accent,0.55); ctx.lineWidth=3;
+            ctx.strokeRect(x+1.5,y+1.5,w-3,h-3);
+          }
+        },
+        dayColor:function(day){ return day.on?inkOn(d.accent):hexToRgba(d.text,0.5); },
+        timePill:false, boldTime:true,
+        titleColor:null, // per-row below
+        offColor:hexToRgba(d.text,0.5), foot:hexToRgba(d.text,0.7),
+        upper:true, italic:false
+      },
+      soft:{
+        bg:function(){
+          ctx.fillStyle=d.bg; ctx.fillRect(0,0,W,H);
+          ctx.fillStyle=d.accent;
+          ctx.fillRect(W-pad*2.1,0,pad*2.1,headH*0.34);
+          ctx.fillRect(0,H-footH*0.9,pad*1.4,footH*0.9);
+        },
+        kicker:d.accent, channel:d.text, sub:hexToRgba(d.text,0.65),
+        row:function(x,y,w,h,day){
+          ctx.fillStyle=day.on?'rgba(255,255,255,0.92)':'rgba(255,255,255,0.45)';
+          ctx.fillRect(x,y,w,h);
+          ctx.strokeStyle=hexToRgba(d.accent,day.on?0.85:0.4); ctx.lineWidth=2.5;
+          ctx.strokeRect(x+1.25,y+1.25,w-2.5,h-2.5);
+          if(day.on){ ctx.fillStyle=d.accent; ctx.fillRect(x,y,13*u,h); }
+        },
+        dayColor:function(day){ return day.on?d.accent:hexToRgba(d.text,0.4); },
+        timePill:true, titleColor:d.text,
+        offColor:hexToRgba(d.text,0.42), foot:hexToRgba(d.text,0.6),
+        upper:false, italic:false
+      }
+    }[state.template];
+
+    skin.bg();
+
+    /* header */
+    var x=pad, maxW=W-pad*2;
+    var kickerY=headH*0.30;
+    ctx.fillStyle=skin.kicker;
+    ctx.font=fontStr(800,Math.round(31*u)+8);
+    try{ ctx.letterSpacing='6px'; }catch(e){}
+    ctx.fillText('WEEKLY SCHEDULE',x,kickerY);
+    try{ ctx.letterSpacing='0px'; }catch(e){}
+
+    var channelText=skin.upper?d.channel.toUpperCase():d.channel;
+    var chanPx=fitPx(channelText,800,Math.round(headH*0.40),maxW,skin.italic?'italic':null);
+    ctx.fillStyle=skin.channel;
+    ctx.fillText(channelText,x,kickerY+chanPx*1.12);
+
+    if(d.subtitle){
+      ctx.fillStyle=skin.sub;
+      var subPx=Math.round(30*u)+6;
+      fitPx(d.subtitle,500,subPx,maxW,skin.italic?'italic':null);
+      ctx.fillText(d.subtitle,x,headH-34*u);
+    }
+    if(state.template==='neon'){
+      ctx.fillStyle=d.accent;
+      ctx.fillRect(x,headH-24*u,120*u,9*u);
+    }
+
+    /* rows */
+    var dayW=150*u, timeW=215*u;
+    d.days.forEach(function(day,i){
+      var y=rowsTop+i*(rowH+gap), h=rowH;
+      skin.row(x,y,maxW,h,day);
+      var midY=y+h/2;
+      var innerX=x+38*u;
+      // day
+      ctx.fillStyle=skin.dayColor(day);
+      ctx.font=fontStr(800,Math.round(42*u));
+      ctx.textBaseline='middle';
+      ctx.fillText(day.day,innerX,midY+2);
+      var timeX=innerX+dayW;
+      if(!day.on){
+        ctx.fillStyle=skin.offColor;
+        ctx.font=fontStr(700,Math.round(34*u),skin.italic?'italic':null);
+        try{ ctx.letterSpacing='4px'; }catch(e){}
+        ctx.fillText(state.template==='paper'?'Rest day':'OFF',timeX,midY+2);
+        try{ ctx.letterSpacing='0px'; }catch(e){}
+      } else {
+        // time
+        var t=day.time||'—';
+        if(skin.timePill){
+          ctx.font=fontStr(800,Math.round(34*u));
+          var tw=ctx.measureText(t).width+44*u, th=56*u;
+          ctx.fillStyle=d.accent;
+          ctx.fillRect(timeX,midY-th/2,tw,th);
+          ctx.fillStyle=inkOn(d.accent);
+          ctx.fillText(t,timeX+22*u,midY+2);
+          timeX+=tw+34*u;
+        } else {
+          ctx.fillStyle= state.template==='bold' ? inkOn(d.accent) : d.text;
+          ctx.font=fontStr(skin.boldTime?800:700,Math.round(40*u));
+          ctx.fillText(t,timeX,midY+2);
+          timeX+=timeW;
+        }
+        // title
+        var title=day.title||'Stream';
+        ctx.fillStyle= state.template==='bold' ? inkOn(d.accent) : skin.titleColor;
+        fitPx(title,600,Math.round(40*u),x+maxW-timeX-30*u,skin.italic?'italic':null);
+        ctx.fillText(truncate(title,x+maxW-timeX-30*u),timeX,midY+2);
+      }
+      ctx.textBaseline='alphabetic';
+    });
+
+    /* footer */
+    var footY=H-footH*0.42;
+    ctx.fillStyle=skin.foot;
+    ctx.font=fontStr(600,Math.round(27*u)+5);
+    try{ ctx.letterSpacing='3px'; }catch(e){}
+    ctx.fillText('ALL TIMES '+d.tz.toUpperCase(),x,footY);
+    ctx.textAlign='right';
+    ctx.fillText('MAININ LAB',W-pad,footY);
+    ctx.textAlign='left';
+    try{ ctx.letterSpacing='0px'; }catch(e){}
+  }
+
+  /* ============================== wiring ============================== */
+  function segWire(id,attr,fn){
+    var btns=document.querySelectorAll('#'+id+' button');
+    btns.forEach(function(b){
+      b.addEventListener('click',function(){
+        btns.forEach(function(o){ o.setAttribute('aria-pressed',o===b?'true':'false'); });
+        fn(b.getAttribute(attr));
+      });
+    });
+  }
+  function setSeg(id,attr,value){
+    document.querySelectorAll('#'+id+' button').forEach(function(o){
+      o.setAttribute('aria-pressed',o.getAttribute(attr)===value?'true':'false');
+    });
+  }
+  function syncColorLabels(){
+    $('cBgHex').textContent=cBg.value.toUpperCase();
+    $('cAccentHex').textContent=cAccent.value.toUpperCase();
+    $('cTextHex').textContent=cText.value.toUpperCase();
+  }
+
+  document.querySelectorAll('#templates .tpl').forEach(function(b){
+    b.addEventListener('click',function(){
+      state.template=b.getAttribute('data-template');
+      document.querySelectorAll('#templates .tpl').forEach(function(o){
+        o.setAttribute('aria-pressed',o===b?'true':'false');
+      });
+      var t=TEMPLATES[state.template];
+      cBg.value=t.bg; cAccent.value=t.accent; cText.value=t.text;
+      state.font=t.font; setSeg('fontSeg','data-font',t.font);
+      syncColorLabels(); draw();
+    });
+  });
+
+  document.querySelectorAll('[data-preset]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var p=PRESETS[b.getAttribute('data-preset')];
+      channelEl.value=p.channel; subtitleEl.value=p.subtitle;
+      state.days=p.days.map(function(d){ return { time:d[0], title:d[1], on:!!d[2] }; });
+      syncRows(); draw();
+      toast('Preset loaded');
+    });
+  });
+
+  segWire('aspectSeg','data-aspect',function(v){ state.aspect=v; draw(); });
+  segWire('fontSeg','data-font',function(v){ state.font=v; draw(); });
+  segWire('timeFmt','data-fmt',function(v){ state.timeFmt=v; draw(); });
+
+  [channelEl,subtitleEl,tzCustomEl].forEach(function(el){
+    el.addEventListener('input',draw);
+  });
+  tzEl.addEventListener('change',function(){
+    $('tzCustomField').hidden = tzEl.value!=='__custom';
+    draw();
+  });
+  [cBg,cAccent,cText].forEach(function(el){
+    el.addEventListener('input',function(){ syncColorLabels(); draw(); });
+  });
+
+  $('download').addEventListener('click',function(){
+    draw();
+    var name=(channelEl.value.trim()||'stream').toLowerCase()
+      .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'stream';
+    var a=document.createElement('a');
+    a.download=name+'-schedule-'+canvas.width+'x'+canvas.height+'.png';
+    a.href=canvas.toDataURL('image/png');
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast('PNG downloaded — '+canvas.width+' × '+canvas.height);
+  });
+
+  $('copyImg').addEventListener('click',function(){
+    draw();
+    if(!navigator.clipboard || !window.ClipboardItem){
+      toast('Copy not supported here — use Download PNG'); return;
+    }
+    canvas.toBlob(function(blob){
+      if(!blob){ toast('Copy failed — use Download PNG'); return; }
+      navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(
+        function(){ toast('Poster copied'); },
+        function(){ toast('Copy blocked — use Download PNG'); }
+      );
+    },'image/png');
+  });
+
+  buildRows();
+  syncColorLabels();
+  draw();
+})();
+</script>
+</body>
+</html>
