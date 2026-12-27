@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrance Card Maker — MAININ Lab</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --ink:#1b1915; --muted:#6d675a; --line:#ddd6c6;
+    --accent:#d6452c;
+    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.4}
+  ::selection{background:var(--accent);color:#fff}
+  .wrap{max-width:1100px;margin:0 auto;padding:32px 24px 48px}
+  header{margin-bottom:28px}
+  .brand{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+  h1{margin:6px 0 4px;font-size:22px;font-weight:700;letter-spacing:-.01em}
+  header p{margin:0;font-size:14px;color:var(--muted)}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:start}
+  @media(max-width:860px){main{grid-template-columns:1fr;gap:32px}}
+  canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);
+    box-shadow:0 12px 32px rgba(27,25,21,.08)}
+  .download{width:100%;margin-top:16px;padding:14px 20px;border:0;border-radius:6px;cursor:pointer;
+    background:var(--accent);color:#fff;font:inherit;font-size:15px;font-weight:700}
+  .download:hover{filter:brightness(.92)}
+  .controls section{margin-bottom:28px}
+  .controls h2{margin:0 0 12px;font-family:var(--mono);font-size:11px;font-weight:700;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
+  .field{margin-bottom:12px}
+  .field:last-child{margin-bottom:0}
+  input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;
+    background:#fff;color:var(--ink);font:inherit;font-size:15px}
+  input[type=text]:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+  .row2{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end}
+  .check{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink);
+    padding-bottom:11px;cursor:pointer;white-space:nowrap;margin:0}
+  .check input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .preset{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;
+    padding:0;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+  .preset .thumb{height:48px;display:flex;align-items:flex-end;padding:8px 10px;
+    font-size:20px;font-weight:800;line-height:1}
+  .preset .pname{display:block;padding:7px 10px;font-size:12px}
+  .preset[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .thumb-paper{background:#f5f0e6;color:#16130e;font-family:Georgia,"Times New Roman",serif}
+  .thumb-midnight{background:#101014;color:#f5f2ea}
+  .thumb-signal{background:var(--accent);color:#fff}
+  .thumb-mono{background:#fff;color:#111;font-family:var(--mono);
+    background-image:linear-gradient(#e3e3e3 1px,transparent 1px),linear-gradient(90deg,#e3e3e3 1px,transparent 1px);
+    background-size:14px 14px}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .swatch{width:32px;height:32px;border:1px solid var(--line);border-radius:50%;cursor:pointer;padding:0}
+  .swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+  .custom{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin:0;cursor:pointer}
+  input[type=color]{width:32px;height:32px;border:1px solid var(--line);border-radius:50%;
+    background:#fff;padding:2px;cursor:pointer}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);
+    border-radius:6px;overflow:hidden}
+  .seg button{padding:9px 2px;border:0;border-right:1px solid var(--line);background:#fff;
+    font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+  .seg button:last-child{border-right:0}
+  .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Mainin Lab</div>
+    <h1>Entrance Card Maker</h1>
+    <p>Make a name card, download the PNG.</p>
+  </header>
+
+  <main>
+    <div>
+      <canvas id="card" width="1800" height="1200" aria-label="Card preview"></canvas>
+      <button type="button" class="download" id="download">Download PNG</button>
+    </div>
+
+    <div class="controls">
+      <section aria-label="Text">
+        <h2>Text</h2>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" type="text" value="Alex Morgan" maxlength="42" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="role">Role / title</label>
+          <input id="role" type="text" value="Founder &amp; Designer" maxlength="48" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="line">Second line</label>
+          <input id="line" type="text" value="Studio North — Room 204" maxlength="56" autocomplete="off">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="stamp">Stamp text</label>
+            <input id="stamp" type="text" value="EST. 2026" maxlength="18" autocomplete="off">
+          </div>
+          <label class="check"><input type="checkbox" id="showStamp" checked> Show stamp</label>
+        </div>
+      </section>
+
+      <section aria-label="Style">
+        <h2>Style</h2>
+        <div class="presets" id="presets">
+          <button type="button" class="preset" data-style="paper" aria-pressed="true">
+            <span class="thumb thumb-paper">Aa</span><span class="pname">Editorial</span>
+          </button>
+          <button type="button" class="preset" data-style="midnight" aria-pressed="false">
+            <span class="thumb thumb-midnight">Aa</span><span class="pname">Midnight</span>
+          </button>
+          <button type="button" class="preset" data-style="signal" aria-pressed="false">
+            <span class="thumb thumb-signal">Aa</span><span class="pname">Signal</span>
+          </button>
+          <button type="button" class="preset" data-style="mono" aria-pressed="false">
+            <span class="thumb thumb-mono">Aa</span><span class="pname">Blueprint</span>
+          </button>
+        </div>
+      </section>
+
+      <section aria-label="Accent color">
+        <h2>Color</h2>
+        <div class="swatches" id="swatches">
+          <button type="button" class="swatch" data-color="#d6452c" style="background:#d6452c" aria-label="Vermilion" aria-pressed="true"></button>
+          <button type="button" class="swatch" data-color="#2545d3" style="background:#2545d3" aria-label="Cobalt" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#1e6b4a" style="background:#1e6b4a" aria-label="Forest" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#d98a16" style="background:#d98a16" aria-label="Amber" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#7c2d6e" style="background:#7c2d6e" aria-label="Plum" aria-pressed="false"></button>
+          <button type="button" class="swatch" data-color="#171512" style="background:#171512" aria-label="Ink" aria-pressed="false"></button>
+          <label class="custom"><input id="customColor" type="color" value="#d6452c" aria-label="Custom accent color"> Custom</label>
+        </div>
+      </section>
+
+      <section aria-label="Size">
+        <h2>Size</h2>
+        <div class="seg" id="sizes">
+          <button type="button" data-w="1800" data-h="1200" aria-pressed="true">3:2</button>
+          <button type="button" data-w="1600" data-h="1600" aria-pressed="false">1:1</button>
+          <button type="button" data-w="1440" data-h="1800" aria-pressed="false">4:5</button>
+          <button type="button" data-w="1920" data-h="1080" aria-pressed="false">16:9</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var canvas = document.getElementById("card");
+  var ctx = canvas.getContext("2d");
+  var els = {
+    name: document.getElementById("name"),
+    role: document.getElementById("role"),
+    line: document.getElementById("line"),
+    stamp: document.getElementById("stamp"),
+    showStamp: document.getElementById("showStamp"),
+    customColor: document.getElementById("customColor")
+  };
+  var state = { style: "paper", accent: "#d6452c" };
+  var SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+  var SERIF = "Georgia, 'Times New Roman', Times, serif";
+  var MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+
+  function hexRgb(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgba(hex, a) {
+    var c = hexRgb(hex);
+    return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
+  }
+  function luminance(hex) {
+    var c = hexRgb(hex);
+    return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+  }
+
+  function palette() {
+    var a = state.accent;
+    switch (state.style) {
+      case "midnight":
+        return { bg: "#101014", ink: "#f5f2ea", muted: "rgba(245,242,234,.62)",
+                 faint: "rgba(245,242,234,.16)", accent: a, stamp: a,
+                 nameFont: SANS, nameWeight: "850", upper: true, deco: "circle" };
+      case "signal": {
+        var dark = luminance(a) > 0.62;
+        var ink = dark ? "#171512" : "#ffffff";
+        return { bg: a, ink: ink,
+                 muted: dark ? "rgba(23,21,18,.66)" : "rgba(255,255,255,.78)",
+                 faint: dark ? "rgba(23,21,18,.28)" : "rgba(255,255,255,.4)",
+                 accent: ink, stamp: ink,
+                 nameFont: SANS, nameWeight: "850", upper: true, deco: "bars" };
+      }
+      case "mono":
+        return { bg: "#ffffff", ink: "#111111", muted: "rgba(17,17,17,.58)",
+                 faint: "rgba(17,17,17,.14)", accent: a, stamp: a,
+                 nameFont: MONO, nameWeight: "700", upper: true, deco: "grid" };
+      default: /* paper */
+        return { bg: "#f5f0e6", ink: "#16130e", muted: "rgba(22,19,14,.6)",
+                 faint: "rgba(22,19,14,.16)", accent: a, stamp: a,
+                 nameFont: SERIF, nameWeight: "700", upper: false, deco: "bar" };
+    }
+  }
+
+  function spaced(text) { return text.split("").join("  "); }
+
+  function wrapWords(text, maxWidth) {
+    var words = text.split(/\s+/).filter(Boolean);
+    if (!words.length) return [text];
+    var lines = [], cur = words[0];
+    for (var i = 1; i < words.length; i++) {
+      var trial = cur + " " + words[i];
+      if (ctx.measureText(trial).width <= maxWidth) { cur = trial; }
+      else { lines.push(cur); cur = words[i]; }
+    }
+    lines.push(cur);
+    return lines;
+  }
+
+  function fitName(text, pal, maxWidth, maxLines, startSize) {
+    var size = startSize;
+    while (size > 40) {
+      ctx.font = pal.nameWeight + " " + size + "px " + pal.nameFont;
+      var lines = wrapWords(text, maxWidth);
+      var widest = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+      if (lines.length <= maxLines && widest <= maxWidth) return { size: size, lines: lines };
+      size -= 8;
+    }
+    ctx.font = pal.nameWeight + " " + size + "px " + pal.nameFont;
+    return { size: size, lines: wrapWords(text, maxWidth).slice(0, maxLines) };
+  }
+
+  function fitLine(text, weight, family, startSize, maxWidth) {
+    var size = startSize;
+    while (size > 22) {
+      ctx.font = weight + " " + size + "px " + family;
+      if (ctx.measureText(text).width <= maxWidth) break;
+      size -= 3;
+    }
+    return size;
+  }
+
+  function drawStamp(cx, cy, r, text, color) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.16);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = Math.max(3, r * 0.045);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = Math.max(1.5, r * 0.02);
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2); ctx.stroke();
+    var words = text.toUpperCase().split(/\s+/).filter(Boolean);
+    var lines = words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "),
+                                    words.slice(Math.ceil(words.length / 2)).join(" ")] : words;
+    var size = r * 0.34;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    while (size > 14) {
+      ctx.font = "800 " + size + "px " + SANS;
+      var widest = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+      if (widest <= r * 1.45) break;
+      size -= 3;
+    }
+    var lh = size * 1.18;
+    lines.forEach(function (l, i) {
+      ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * lh);
+    });
+    ctx.restore();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+  }
+
+  function draw() {
+    var W = canvas.width, H = canvas.height;
+    var pal = palette();
+    var name = els.name.value.trim() || "Your Name";
+    var role = els.role.value.trim();
+    var line = els.line.value.trim();
+    var stampText = els.stamp.value.trim();
+    var m = Math.round(W * 0.072);           /* margin */
+    var contentW = W - m * 2;
+    var u = Math.min(W, H) / 1200;           /* scale unit */
+
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    /* ---- decoration per preset ---- */
+    if (pal.deco === "bar") {
+      ctx.fillStyle = pal.accent;
+      ctx.fillRect(0, 0, Math.round(26 * u) + 8, H);
+    } else if (pal.deco === "circle") {
+      ctx.fillStyle = rgba(state.accent, 0.9);
+      ctx.beginPath(); ctx.arc(W - m * 0.4, m * 0.2, H * 0.34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.bg;
+      ctx.beginPath(); ctx.arc(W - m * 0.4, m * 0.2, H * 0.34 - 26 * u, 0, Math.PI * 2); ctx.fill();
+    } else if (pal.deco === "bars") {
+      ctx.fillStyle = pal.faint;
+      var bw = 34 * u;
+      for (var i = 0; i < 5; i++) ctx.fillRect(W - m - bw * (i * 2 + 1), 0, bw, H * (0.16 + i * 0.045));
+    } else if (pal.deco === "grid") {
+      ctx.strokeStyle = pal.faint;
+      ctx.lineWidth = 1;
+      var step = 60 * u;
+      ctx.beginPath();
+      for (var gx = step; gx < W; gx += step) { ctx.moveTo(gx, 0); ctx.lineTo(gx, H); }
+      for (var gy = step; gy < H; gy += step) { ctx.moveTo(0, gy); ctx.lineTo(W, gy); }
+      ctx.stroke();
+      ctx.strokeStyle = pal.ink;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(m * 0.55, m * 0.55, W - m * 1.1, H - m * 1.1);
+    }
+
+    /* ---- top meta row ---- */
+    var metaSize = Math.round(30 * u) + 8;
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+    ctx.fillStyle = pal.accent === pal.ink ? pal.ink : pal.accent;
+    if (pal.deco === "circle") ctx.fillStyle = pal.ink;
+    ctx.font = "800 " + metaSize + "px " + (state.style === "mono" ? MONO : SANS);
+    ctx.fillText(spaced("ENTRANCE"), m, m + metaSize);
+    ctx.textAlign = "right";
+    ctx.fillStyle = pal.muted;
+    ctx.font = "700 " + metaSize + "px " + (state.style === "mono" ? MONO : SANS);
+    ctx.fillText("N°01", W - m, m + metaSize);
+    ctx.textAlign = "left";
+
+    var ruleY = m + metaSize + 30 * u;
+    ctx.fillStyle = pal.ink;
+    ctx.fillRect(m, ruleY, contentW, Math.max(3, 5 * u));
+
+    /* ---- name block ---- */
+    var displayName = pal.upper ? name.toUpperCase() : name;
+    var tall = H >= W;
+    var maxLines = tall ? 3 : 2;
+    var startSize = (tall ? 0.17 : 0.155) * W;
+    if (W / H > 1.5) startSize = 0.115 * W;
+    var fitted = fitName(displayName, pal, contentW, maxLines, startSize);
+    var nameLH = fitted.size * 1.04;
+    var nameBlockH = nameLH * fitted.lines.length;
+
+    var roleSize = Math.round(46 * u) + 10;
+    var lineSize = Math.round(36 * u) + 8;
+    var belowH = (role ? roleSize * 1.9 : 0) + (line ? lineSize * 1.7 : 0);
+    var availTop = ruleY + 40 * u;
+    var availBottom = H - m - 70 * u;
+    var blockH = nameBlockH + belowH;
+    var y = availTop + Math.max(0, (availBottom - availTop - blockH) / 2);
+
+    ctx.fillStyle = pal.ink;
+    ctx.font = pal.nameWeight + " " + fitted.size + "px " + pal.nameFont;
+    fitted.lines.forEach(function (l) {
+      y += nameLH;
+      ctx.fillText(l, m, y - fitted.size * 0.14);
+    });
+
+    /* accent tick under name */
+    y += 34 * u;
+    ctx.fillStyle = pal.accent;
+    ctx.fillRect(m, y, 130 * u + 30, Math.max(6, 12 * u));
+    y += 12 * u;
+
+    /* keep role/line clear of the stamp in the bottom-right corner */
+    var stampR = Math.min(W, H) * 0.105;
+    var lowerW = (els.showStamp.checked && stampText) ? contentW - stampR * 2.15 : contentW;
+    if (role) {
+      var rs = fitLine(role, "700", state.style === "mono" ? MONO : SANS, roleSize, lowerW);
+      y += rs * 1.55;
+      ctx.fillStyle = pal.ink;
+      ctx.font = "700 " + rs + "px " + (state.style === "mono" ? MONO : SANS);
+      ctx.fillText(state.style === "mono" ? role.toUpperCase() : role, m, y);
+    }
+    if (line) {
+      var ls = fitLine(line, "500", state.style === "mono" ? MONO : SANS, lineSize, lowerW);
+      y += ls * 1.65;
+      ctx.fillStyle = pal.muted;
+      ctx.font = "500 " + ls + "px " + (state.style === "mono" ? MONO : SANS);
+      ctx.fillText(line, m, y);
+    }
+
+    /* ---- footer ---- */
+    var footY = H - m * 0.72;
+    ctx.fillStyle = pal.muted;
+    ctx.font = "700 " + metaSize + "px " + (state.style === "mono" ? MONO : SANS);
+    ctx.fillText(spaced("MAININ LAB"), m, footY);
+
+    /* ---- stamp ---- */
+    if (els.showStamp.checked && stampText) {
+      drawStamp(W - m - stampR * 0.92, H - m - stampR * 0.92, stampR, stampText, pal.stamp);
+    }
+
+  }
+
+  /* ---- wiring ---- */
+  [els.name, els.role, els.line, els.stamp].forEach(function (el) {
+    el.addEventListener("input", draw);
+  });
+  els.showStamp.addEventListener("change", draw);
+
+  var presetBtns = Array.prototype.slice.call(document.querySelectorAll(".preset"));
+  presetBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.style = b.getAttribute("data-style");
+      presetBtns.forEach(function (x) {
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      draw();
+    });
+  });
+
+  var swatches = Array.prototype.slice.call(document.querySelectorAll(".swatch"));
+  function setAccent(hex, fromCustom) {
+    state.accent = hex;
+    if (!fromCustom) els.customColor.value = hex;
+    swatches.forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-color") === hex ? "true" : "false");
+    });
+    document.documentElement.style.setProperty("--accent", hex);
+    draw();
+  }
+  swatches.forEach(function (b) {
+    b.addEventListener("click", function () { setAccent(b.getAttribute("data-color"), false); });
+  });
+  els.customColor.addEventListener("input", function () { setAccent(els.customColor.value, true); });
+
+  var sizeBtns = Array.prototype.slice.call(document.querySelectorAll("#sizes button"));
+  sizeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      canvas.width = parseInt(b.getAttribute("data-w"), 10);
+      canvas.height = parseInt(b.getAttribute("data-h"), 10);
+      sizeBtns.forEach(function (x) {
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      draw();
+    });
+  });
+
+  document.getElementById("download").addEventListener("click", function () {
+    draw();
+    var slug = (els.name.value.trim() || "entrance-card").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "entrance-card";
+    var a = document.createElement("a");
+    a.download = slug + "-entrance-card.png";
+    a.href = canvas.toDataURL("image/png");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+
+  draw(); /* zero-input demo: finished card on first load */
+})();
+</script>
+</body>
+</html>
