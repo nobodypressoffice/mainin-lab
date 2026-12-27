@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silence Breaker — Questions That Wake Up a Quiet Chat</title>
+<meta name="description" content="Dead chat? One tap gives streamers a question people actually answer. 90 prompts, copy-ready.">
+<style>
+  :root{
+    --bg:#f7f5ef; --card:#fffdf8; --ink:#1c1913; --muted:#756c5c;
+    --line:#e2dccf; --accent:#c93a12; --accent-ink:#fff8ec;
+    --type:"Courier New",Courier,monospace;
+    --serif:Georgia,"Times New Roman",Times,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--type);color:var(--ink);background:var(--bg);min-height:100vh}
+  ::selection{background:var(--accent);color:var(--accent-ink)}
+  main{width:min(760px,100%);margin:0 auto;padding:44px 24px 56px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+  h1{font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:0}
+  h1 .bang{color:var(--accent)}
+  .inks{display:flex;gap:6px}
+  .swatch{width:16px;height:16px;border:1px solid rgba(28,25,19,.35);border-radius:50%;cursor:pointer;padding:0}
+  .swatch[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
+  .purpose{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--muted);margin:10px 0 0}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 18px}
+  .chip{appearance:none;background:none;border:1px solid var(--line);border-radius:999px;
+    color:var(--muted);padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+  .chip:hover{border-color:var(--ink);color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+  .chip:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:40px 40px 34px;min-height:300px;display:flex;flex-direction:column}
+  .cat{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+  .prompt{font-size:clamp(28px,5vw,40px);line-height:1.3;font-weight:700;letter-spacing:-.02em;
+    margin:20px 0 0;cursor:pointer;text-wrap:balance}
+  .stage.pop .prompt{animation:fade .25s ease-out}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.stage.pop .prompt{animation:none}}
+  .hint{margin:auto 0 0;padding-top:36px;font-family:var(--serif);font-style:italic;
+    font-size:16px;line-height:1.55;color:var(--muted)}
+  .actions{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px;margin-top:18px}
+  .btn{appearance:none;font:inherit;font-size:14px;font-weight:700;padding:14px 10px;cursor:pointer;
+    border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink)}
+  .btn:hover{border-color:var(--ink)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.saved{background:var(--ink);border-color:var(--ink);color:var(--card)}
+  .status{min-height:20px;font-size:13.5px;font-weight:700;margin:16px 2px 0;color:var(--accent)}
+  .savedline{font-size:13.5px;color:var(--muted);margin:2px}
+  .savedline button{font:inherit;font-weight:700;color:var(--ink);background:none;border:none;
+    border-bottom:2px solid var(--accent);padding:0;cursor:pointer}
+  @media (max-width:560px){
+    main{padding:32px 18px 44px}
+    .stage{padding:30px 24px 26px;min-height:260px}
+    .actions{grid-template-columns:1fr 1fr}
+    .btn.primary{grid-column:1 / -1;padding:17px 10px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Silence Breaker<span class="bang">.</span></h1>
+    <span class="inks" role="group" aria-label="Ink colour">
+      <button class="swatch" type="button" data-accent="#c93a12" style="background:#c93a12" aria-label="Stamp red" aria-pressed="true"></button>
+      <button class="swatch" type="button" data-accent="#1d4e9e" style="background:#1d4e9e" aria-label="Ink blue" aria-pressed="false"></button>
+      <button class="swatch" type="button" data-accent="#0e7c4f" style="background:#0e7c4f" aria-label="Forest green" aria-pressed="false"></button>
+      <button class="swatch" type="button" data-accent="#5b2a86" style="background:#5b2a86" aria-label="Violet" aria-pressed="false"></button>
+    </span>
+  </header>
+  <p class="purpose">A question for a quiet chat.</p>
+
+  <div class="filters" id="filters" role="group" aria-label="Prompt category"></div>
+
+  <section class="stage" id="stage" aria-live="polite">
+    <span class="cat" id="category"></span>
+    <p class="prompt" id="prompt" title="Click for the next card"></p>
+    <p class="hint" id="hint"></p>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" id="nextBtn" type="button">Next question &rarr;</button>
+    <button class="btn" id="copyBtn" type="button">Copy</button>
+    <button class="btn" id="saveBtn" type="button" aria-pressed="false">Save</button>
+  </div>
+
+  <p class="status" id="status" role="status"></p>
+  <p class="savedline" id="savedline" hidden></p>
+</main>
+<script>
+"use strict";
+
+/* Every prompt passes one test: a lurker can answer it in under ten
+   words, and the answer gives the streamer something to react to.
+   hint = how to run it, in a breath. */
+var PROMPTS = [
+  // One-Word — lowest possible friction, for a truly dead chat
+  {c:"One-Word", q:"Rate your day 1–10. No 7s allowed — commit.", h:"Banning 7 forces honesty. React to the 1s and 10s by name."},
+  {c:"One-Word", q:"What did you last eat? One word. I will judge it.", h:"Judge fast and unfairly. Chat will defend the worst answer."},
+  {c:"One-Word", q:"Drop the emoji that sums up your week.", h:"Pick three and guess what happened to each person."},
+  {c:"One-Word", q:"City you're watching from. Go.", h:"Shout places as they land; ask one follow-up."},
+  {c:"One-Word", q:"What time is it where you are? Lurkers, this is your moment.", h:"Anyone watching at a ridiculous hour gets interrogated."},
+  {c:"One-Word", q:"Battery percentage. Right now. No lying.", h:"Under 10% gets a warning. 100% gets suspicion."},
+  {c:"One-Word", q:"How many tabs do you have open? Highest number wins my concern.", h:"Crown the winner. Ask what the oldest tab is."},
+  {c:"One-Word", q:"One word: what are you doing after this stream?", h:"Read the list back. It sounds funnier as a list."},
+  {c:"One-Word", q:"W if you're lurking, L if you just walked in.", h:"Welcome the Ls by name. Lurkers feel seen too."},
+  {c:"One-Word", q:"What are you drinking right now?", h:"Rate the drinks. Someone's is always unhinged."},
+  {c:"One-Word", q:"Say hi in your language — I'll try to pronounce every one.", h:"Attempt all of them. Failing is the content."},
+  {c:"One-Word", q:"Weather where you are, in one word.", h:"Compare it with yours. Complain together."},
+  {c:"One-Word", q:"Phone, PC, or TV? Phone people: battery check too.", h:"Tease whoever is about to die mid-stream."},
+  {c:"One-Word", q:"Screen time today. Real numbers — cowards round down.", h:"Biggest number gets respect and concern in equal measure."},
+  {c:"One-Word", q:"First word that comes to mind. Don't think. Type it.", h:"Read them as one cursed sentence at the end."},
+
+  // Pick a Side — binary choices get typed fast, then defended
+  {c:"Pick a Side", q:"Early bird or night owl — and what time did you actually wake up today?", h:"The second half exposes everyone. Count both sides aloud."},
+  {c:"Pick a Side", q:"Subtitles on or off? This splits households.", h:"Let it run 30 seconds, then deliver your verdict."},
+  {c:"Pick a Side", q:"Text or call? When did you last call someone who isn't family?", h:"The dates will be ancient. React accordingly."},
+  {c:"Pick a Side", q:"Window or aisle? Middle-seat people, explain yourselves.", h:"Middle seat gets a full interrogation."},
+  {c:"Pick a Side", q:"Cook or order in tonight? What exactly is on the menu?", h:"Now everyone is hungry. That's engagement."},
+  {c:"Pick a Side", q:"Sweet or salty? Defend your side in three words.", h:"Read the best defence in a dramatic voice."},
+  {c:"Pick a Side", q:"Summer or winter, forever. The other season is deleted.", h:"Each side names the worst thing about the other."},
+  {c:"Pick a Side", q:"Keyboard or controller? Thumb-aimers, make your case.", h:"Ask controller players to defend aiming with thumbs."},
+  {c:"Pick a Side", q:"Big breakfast or skip straight to lunch?", h:"Breakfast people must describe the plate in detail."},
+  {c:"Pick a Side", q:"Plan the trip or wing it? Who here is the planner friend?", h:"Planners will identify themselves with pride."},
+  {c:"Pick a Side", q:"Dogs or cats — pet names required, no exceptions.", h:"Names get replies. Ask for the story behind one."},
+  {c:"Pick a Side", q:"You find $100 on the street. Save it or spend it — first purchase?", h:"The first purchase tells you everything about a person."},
+  {c:"Pick a Side", q:"Beach or mountains? You have to live there, not visit.", h:"The living-there twist flips half the answers."},
+  {c:"Pick a Side", q:"One big monitor or two small ones? Describe your desk in five words.", h:"People love describing their setups. Let them."},
+  {c:"Pick a Side", q:"Shower in the morning or at night? One side is simply wrong.", h:"Make the wrong side explain itself. You decide who's wrong."},
+
+  // Hot Take — opinions people cannot leave untyped
+  {c:"Hot Take", q:"Food everyone loves that you secretly can't stand. Name it.", h:"React big. A defender appears within seconds."},
+  {c:"Hot Take", q:"Is cereal soup? Final ruling happens tonight.", h:"Take votes, then rule like a judge with fake authority."},
+  {c:"Hot Take", q:"Pineapple on pizza — vote now. Friendships end here.", h:"Count votes live. Announce it like an election result."},
+  {c:"Hot Take", q:"Popular song you would delete from existence?", h:"Hum a bit of it. Chat suffers together."},
+  {c:"Hot Take", q:"What's wildly overpriced and everyone just accepts it?", h:"Guess prices first, let chat correct you."},
+  {c:"Hot Take", q:"Movie everyone calls a classic that bored you to death?", h:"Protect the brave ones from chat outrage."},
+  {c:"Hot Take", q:"App you open every day but genuinely hate?", h:"Ask why they can't delete it. Relatable answers follow."},
+  {c:"Hot Take", q:"Worst household chore. Rank your enemy.", h:"Build a tier list from the answers, live."},
+  {c:"Hot Take", q:"Hot dog: sandwich or not? Legal arguments only.", h:"Deliver the final verdict with total confidence."},
+  {c:"Hot Take", q:"Breakfast for dinner — genius or chaos? Build the plate.", h:"Chat designs the perfect plate together."},
+  {c:"Hot Take", q:"One trend dies tomorrow if you get a single wish. Which?", h:"Keep it light. Read carefully before reacting."},
+  {c:"Hot Take", q:"Unpopular opinion about sleep. Go.", h:"Night owls and 5 a.m. people will find each other."},
+  {c:"Hot Take", q:"What's a 'healthy' food that's actually a scam?", h:"Someone's favourite snack is about to be attacked."},
+  {c:"Hot Take", q:"Reply-all emails, 2-minute voice notes, or clapping when the plane lands — worst offender?", h:"Three-way vote. The loser gets banned in spirit."},
+  {c:"Hot Take", q:"Most overrated day of the year?", h:"Birthdays and holidays will be defended fiercely."},
+
+  // Story Time — slightly longer answers, real connection
+  {c:"Story Time", q:"Dumbest way you've ever hurt yourself. I'll start.", h:"Your story first sets the tone. Then read two or three."},
+  {c:"Story Time", q:"Small win this week. Tiny counts. Brag here.", h:"Celebrate each by name. This is how regulars are made."},
+  {c:"Story Time", q:"First job you ever had — how long before you quit or got fired?", h:"Guess the job from the duration before reading on."},
+  {c:"Story Time", q:"Thing you believed as a kid that was completely fake?", h:"Your example first makes chat brave."},
+  {c:"Story Time", q:"Worst haircut of your life, five words or less.", h:"Short answers read funnier. React to each."},
+  {c:"Story Time", q:"Best compliment you've ever received — word for word if you remember.", h:"Slow down. Let the good ones land."},
+  {c:"Story Time", q:"A stranger once made your day. What did they do?", h:"Ask follow-ups. These stories carry a stream."},
+  {c:"Story Time", q:"Skill you learned from the internet at 2 a.m.?", h:"Ask if they still use it. Most will say no."},
+  {c:"Story Time", q:"Longest you've stayed awake — and what was worth it?", h:"Compare records. Crown a champion."},
+  {c:"Story Time", q:"Pet that clearly ran the household. Name and crimes.", h:"Crimes committed is the important part."},
+  {c:"Story Time", q:"What did 10-year-old you want to be? How's that going?", h:"Answer honestly for yourself first."},
+  {c:"Story Time", q:"Tiny thing that instantly fixes your day?", h:"Collect them into a list chat can steal."},
+  {c:"Story Time", q:"Most embarrassing search you're willing to admit to?", h:"Keep it clean, keep it funny. Yours first."},
+  {c:"Story Time", q:"Food you hated as a kid and now defend with your life?", h:"The conversions are always passionate."},
+  {c:"Story Time", q:"Pettiest reason you've ever held a grudge?", h:"Petty is funny. Let people confess."},
+
+  // What If — imagination, zero wrong answers
+  {c:"What If", q:"One superpower, but it only works on Tuesdays. Choose.", h:"The limitation makes answers creative. Push on details."},
+  {c:"What If", q:"Chat picks my dinner tonight. What are you forcing on me?", h:"Shortlist three, vote, and actually order the winner."},
+  {c:"What If", q:"Delete one invention from history. What breaks?", h:"Ask what collapses without it. Chaos follows."},
+  {c:"What If", q:"Your warning label. What does it say?", h:"Read the best ones like product packaging."},
+  {c:"What If", q:"Live in one game world forever. Which — and how long do you survive?", h:"Survival estimates are always optimistic. Challenge them."},
+  {c:"What If", q:"Free flight anywhere, leaves tomorrow morning. Where, and who comes?", h:"Ask what they pack first. Tells you everything."},
+  {c:"What If", q:"Worst possible roommate animal. Describe a Tuesday with it.", h:"Daily problems are funnier than the animal itself."},
+  {c:"What If", q:"Your pet talks for one day. What's its first complaint?", h:"Do the voice. Commit to the voice."},
+  {c:"What If", q:"Dinner with anyone ever. Who — and what's your first question?", h:"The first question matters more than the guest."},
+  {c:"What If", q:"One extra hour a day, but no sleep and no work allowed. Now what?", h:"Honest answers beat productive ones. Say so."},
+  {c:"What If", q:"Money's handled. What job do you try for exactly one month?", h:"Ask what day one looks like."},
+  {c:"What If", q:"Your life is a movie. Title it. Mine's embarrassing — I'll go first.", h:"Rate theirs like a film critic."},
+  {c:"What If", q:"You wake up fluent in one language. Which, and where do you fly?", h:"The destination reveals the real dream."},
+  {c:"What If", q:"Swap lives with someone in this chat for a day — who seems to have it figured out?", h:"Compliments disguised as answers. Let them land."},
+  {c:"What If", q:"You get a theme song that plays when you enter rooms. What is it?", h:"Hum the best picks. Badly is fine."},
+
+  // Chat Lore — turns viewers into regulars
+  {c:"Chat Lore", q:"How did you actually find this stream? I read every answer.", h:"Thank each route by name. Gold for growing."},
+  {c:"Chat Lore", q:"First-timers, say hi. Regulars, welcome one by name.", h:"Give it a full minute. This builds the room."},
+  {c:"Chat Lore", q:"Predict how this stream ends. Boldest prediction wins.", h:"Remember the bold ones. Revisit them at the end."},
+  {c:"Chat Lore", q:"Name today's stream mascot. We shortlist, vote, it stays all stream.", h:"Keep using the winning name. That's the joke."},
+  {c:"Chat Lore", q:"One-word review of the stream so far. Brutal is fine.", h:"Read them all, especially the brutal ones."},
+  {c:"Chat Lore", q:"Who's been here longest? Prove it with a memory.", h:"Let regulars flex. New viewers see a home."},
+  {c:"Chat Lore", q:"What should we do next stream? I'm picking from these answers.", h:"Promise to pick from these. Then actually do it."},
+  {c:"Chat Lore", q:"Chat decides my next move: safe play or chaos play?", h:"Obey the vote. Consequences are content."},
+  {c:"Chat Lore", q:"Unofficial motto of this community. Wrong answers encouraged.", h:"Pick a winner and repeat it all stream."},
+  {c:"Chat Lore", q:"Rate my setup 1–10. What's the first upgrade you'd buy me?", h:"The upgrade answers are a free wishlist."},
+  {c:"Chat Lore", q:"One new rule for this chat. Funny and harmless gets adopted tonight.", h:"Adopt one on the spot. Enforce it theatrically."},
+  {c:"Chat Lore", q:"Which time zone is winning in chat right now? Represent.", h:"Count regions aloud like a scoreboard."},
+  {c:"Chat Lore", q:"How long have you been stuck with me? Drop your follow age.", h:"Thank the long-timers by name."},
+  {c:"Chat Lore", q:"Moment from past streams that lives in your head rent-free?", h:"Retell the best one. Lore compounds."},
+  {c:"Chat Lore", q:"If this chat had a group-chat name, what would it be?", h:"Shortlist three. The winner goes in the title next time."}
+];
+
+var CATEGORIES = ["All"].concat(
+  PROMPTS.reduce(function(acc, p){
+    if (acc.indexOf(p.c) === -1) acc.push(p.c);
+    return acc;
+  }, [])
+);
+
+var state = { filter:"All", deck:[], pos:-1, current:null, saved:{} };
+
+var els = {
+  filters: document.getElementById("filters"),
+  stage: document.getElementById("stage"),
+  category: document.getElementById("category"),
+  prompt: document.getElementById("prompt"),
+  hint: document.getElementById("hint"),
+  status: document.getElementById("status"),
+  savedline: document.getElementById("savedline"),
+  nextBtn: document.getElementById("nextBtn"),
+  copyBtn: document.getElementById("copyBtn"),
+  saveBtn: document.getElementById("saveBtn")
+};
+
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function pool(){
+  return state.filter === "All"
+    ? PROMPTS
+    : PROMPTS.filter(function(p){ return p.c === state.filter; });
+}
+function buildDeck(keepCurrent){
+  var items = shuffle(pool());
+  if (keepCurrent && items.length > 1 && items[0] === state.current){
+    items.push(items.shift());
+  }
+  state.deck = items;
+  state.pos = -1;
+}
+function setStatus(msg){ els.status.textContent = msg; }
+
+function syncUrl(){
+  try {
+    var params = new URLSearchParams();
+    if (state.current) params.set("p", String(PROMPTS.indexOf(state.current)));
+    if (state.filter !== "All") params.set("c", state.filter);
+    var accent = document.documentElement.style.getPropertyValue("--accent").trim();
+    if (accent && accent !== "#c93a12") params.set("a", accent.replace("#",""));
+    history.replaceState(null, "", location.pathname + "?" + params.toString());
+  } catch (e) { /* file:// — copy still works */ }
+}
+
+function show(item){
+  state.current = item;
+  els.category.textContent = item.c;
+  els.prompt.textContent = item.q;
+  els.hint.textContent = item.h;
+  var isSaved = !!state.saved[PROMPTS.indexOf(item)];
+  els.saveBtn.textContent = isSaved ? "Saved \u2713" : "Save";
+  els.saveBtn.classList.toggle("saved", isSaved);
+  els.saveBtn.setAttribute("aria-pressed", isSaved ? "true" : "false");
+  els.stage.classList.remove("pop");
+  void els.stage.offsetWidth;
+  els.stage.classList.add("pop");
+  syncUrl();
+}
+
+function next(){
+  if (state.pos + 1 >= state.deck.length) buildDeck(true);
+  state.pos += 1;
+  show(state.deck[state.pos]);
+  setStatus("");
+}
+
+function copyText(text){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(
+      function(){ return true; },
+      function(){ return fallback(); }
+    );
+  }
+  return Promise.resolve(fallback());
+}
+
+function copyPrompt(){
+  if (!state.current) return;
+  copyText(state.current.q).then(function(ok){
+    setStatus(ok ? "Copied — paste it into chat." : "Copy failed. Long-press the question to copy it manually.");
+  });
+}
+
+function renderSavedLine(){
+  var idx = Object.keys(state.saved);
+  if (!idx.length){ els.savedline.hidden = true; els.savedline.innerHTML = ""; return; }
+  els.savedline.hidden = false;
+  els.savedline.innerHTML = "";
+  var span = document.createElement("span");
+  span.textContent = idx.length + " saved. ";
+  var b = document.createElement("button");
+  b.type = "button";
+  b.textContent = "Copy saved list";
+  b.addEventListener("click", function(){
+    var list = idx.map(function(i){ return "• " + PROMPTS[Number(i)].q; }).join("\n");
+    copyText(list).then(function(ok){
+      setStatus(ok ? "Saved list copied." : "Copy failed.");
+    });
+  });
+  els.savedline.appendChild(span);
+  els.savedline.appendChild(b);
+}
+
+function persistSaved(){
+  try { localStorage.setItem("sb-saved", JSON.stringify(Object.keys(state.saved))); } catch (e) {}
+}
+function toggleSave(){
+  if (!state.current) return;
+  var i = PROMPTS.indexOf(state.current);
+  if (state.saved[i]) delete state.saved[i]; else state.saved[i] = true;
+  persistSaved();
+  show(state.current);
+  renderSavedLine();
+  setStatus(state.saved[i] ? "Saved." : "Removed.");
+}
+
+/* Category tabs */
+CATEGORIES.forEach(function(cat){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "chip";
+  b.textContent = cat;
+  b.setAttribute("aria-pressed", cat === state.filter ? "true" : "false");
+  b.addEventListener("click", function(){
+    state.filter = cat;
+    Array.prototype.forEach.call(els.filters.children, function(chip){
+      chip.setAttribute("aria-pressed", chip.textContent === cat ? "true" : "false");
+    });
+    buildDeck(false);
+    next();
+  });
+  els.filters.appendChild(b);
+});
+
+/* Accent presets */
+var swatches = document.querySelectorAll(".swatch");
+function setAccent(hex){
+  document.documentElement.style.setProperty("--accent", hex);
+  Array.prototype.forEach.call(swatches, function(s){
+    s.setAttribute("aria-pressed", s.getAttribute("data-accent") === hex ? "true" : "false");
+  });
+  syncUrl();
+}
+Array.prototype.forEach.call(swatches, function(s){
+  s.addEventListener("click", function(){ setAccent(s.getAttribute("data-accent")); });
+});
+
+els.nextBtn.addEventListener("click", next);
+els.copyBtn.addEventListener("click", copyPrompt);
+els.saveBtn.addEventListener("click", toggleSave);
+els.prompt.addEventListener("click", next);
+
+document.addEventListener("keydown", function(e){
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  var tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (e.code === "Space" || e.key === " "){
+    if (tag === "BUTTON") return;
+    e.preventDefault();
+    next();
+  } else if (e.key === "ArrowRight"){
+    e.preventDefault();
+    next();
+  } else if (e.key === "c" || e.key === "C"){
+    copyPrompt();
+  } else if (e.key === "s" || e.key === "S"){
+    toggleSave();
+  }
+});
+
+/* Init: shared link (?p=&c=&a=) restores that exact question;
+   otherwise a question is already on screen — zero-input demo. */
+(function init(){
+  try {
+    (JSON.parse(localStorage.getItem("sb-saved") || "[]")).forEach(function(i){
+      if (PROMPTS[Number(i)]) state.saved[Number(i)] = true;
+    });
+  } catch (e) {}
+  renderSavedLine();
+  var params = new URLSearchParams(location.search);
+  var accent = params.get("a");
+  if (accent && /^[0-9a-fA-F]{6}$/.test(accent)) setAccent("#" + accent.toLowerCase());
+  var cat = params.get("c");
+  if (cat && CATEGORIES.indexOf(cat) !== -1){
+    state.filter = cat;
+    Array.prototype.forEach.call(els.filters.children, function(chip){
+      chip.setAttribute("aria-pressed", chip.textContent === cat ? "true" : "false");
+    });
+  }
+  buildDeck(false);
+  var p = parseInt(params.get("p"), 10);
+  if (!isNaN(p) && PROMPTS[p] && (state.filter === "All" || PROMPTS[p].c === state.filter)){
+    var at = state.deck.indexOf(PROMPTS[p]);
+    state.pos = at;
+    show(PROMPTS[p]);
+  } else {
+    next();
+  }
+})();
+</script>
+</body>
+</html>
