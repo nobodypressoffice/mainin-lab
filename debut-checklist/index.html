@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Debut Checklist — MAININ Lab</title>
+<meta name="description" content="Everything a VTuber needs before the first stream, in order, with a concrete how-to for every item.">
+<style>
+:root{--paper:#faf5e9;--ink:#1b1710;--muted:#6d6455;--rule:#ddd2ba;--red:#bf2f16;
+--sans:"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.45}
+main{max-width:760px;margin:0 auto;padding:36px 22px 56px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--muted);font-size:13px;font-weight:400;margin-left:8px}
+.purpose{color:var(--muted);font-size:14px;margin:6px 0 0}
+.progress{display:flex;align-items:baseline;gap:14px;margin:26px 0 0;font-size:13px;color:var(--muted)}
+#pct{color:var(--ink);font-weight:700;font-size:15px}
+.track{height:5px;background:var(--rule);margin-top:8px}
+#bar{height:100%;width:0;background:var(--red);transition:width .3s ease}
+.personal{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;margin:26px 0 0}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.field input{width:100%;font:inherit;font-size:17px;font-weight:700;background:transparent;border:0;
+border-bottom:1px solid var(--rule);padding:4px 1px;color:var(--ink);border-radius:0}
+.field input:focus{outline:none;border-bottom:2px solid var(--red)}
+.field input::placeholder{color:#b3a888;font-weight:400;font-size:15px}
+#countdown{font-size:13px;color:var(--red);margin-top:6px;min-height:18px}
+.next{margin:22px 0 0;border-left:3px solid var(--red);padding:4px 0 4px 16px}
+.next .tag{font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.08em}
+.next p{margin:4px 0 0;font-size:19px;font-weight:700;line-height:1.3}
+.next p small{display:block;color:var(--muted);font-size:14px;font-weight:400;margin-top:4px;max-width:62ch}
+section{margin-top:36px}
+.phase-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+border-bottom:1px solid var(--ink);padding-bottom:6px}
+h2{font-size:18px;margin:0}
+.phase-meta{font-size:12px;color:var(--muted);white-space:nowrap}
+.item{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;padding:13px 0;
+border-bottom:1px solid var(--rule);cursor:pointer;align-items:start}
+.item input{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:1px 0 0;
+border:2px solid var(--ink);background:transparent;cursor:pointer;position:relative;border-radius:0}
+.item input:checked::after{content:"✓";position:absolute;left:1px;top:-7px;color:var(--red);
+font-size:26px;font-weight:700;line-height:1}
+.item input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.item .body{min-width:0}
+.item .body br{display:none}
+.item .title{display:block;font-weight:700;font-size:16px;overflow-wrap:break-word}
+.item .how{display:block;color:var(--muted);font-size:14px;margin-top:3px;max-width:64ch;overflow-wrap:break-word}
+.item.is-done .title{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--red)}
+.item.is-done .how{opacity:.6}
+.item.is-next{box-shadow:inset 3px 0 0 var(--red);padding-left:12px;margin-left:-12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:40px 0 0}
+button{font:inherit;font-weight:700;font-size:13px;padding:11px 15px;border:1px solid var(--ink);
+background:var(--red);border-color:var(--red);color:#fff;cursor:pointer;border-radius:0}
+button.ghost{background:transparent;color:var(--ink)}
+button:hover{opacity:.85}
+#msg{min-height:22px;color:var(--red);font-weight:700;font-size:14px;margin:14px 0 0}
+@media(max-width:600px){
+ main{padding:24px 16px 44px}
+ .personal{grid-template-columns:1fr}
+ .actions button{flex:1 1 44%}
+}
+@media print{
+ .actions,#msg{display:none!important}
+ main{max-width:none;padding:0}
+ .item{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Debut Checklist<span>MAININ Lab</span></h1>
+<p class="purpose">Everything before stream one, in order. Tick each item when it's done.</p>
+
+<div class="progress"><span id="pct">0%</span><span id="count">0 / 0 done</span></div>
+<div class="track" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track"><div id="bar"></div></div>
+
+<div class="personal">
+  <div class="field">
+    <label for="name">Streamer name</label>
+    <input id="name" type="text" maxlength="40" placeholder="e.g. Nova" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="date">Debut date</label>
+    <input id="date" type="date">
+    <div id="countdown"></div>
+  </div>
+</div>
+
+<div class="next" id="nextBox">
+  <span class="tag">Next</span>
+  <p><span id="nextTitle">—</span><small id="nextHow"></small></p>
+</div>
+
+<div id="list"></div>
+
+<div class="actions">
+  <button id="copyShare" type="button">Copy share link</button>
+  <button id="copyRemaining" class="ghost" type="button">Copy what's left</button>
+  <button id="download" class="ghost" type="button">Download .md</button>
+  <button id="print" class="ghost" type="button">Print</button>
+  <button id="reset" class="ghost" type="button">Clear ticks</button>
+</div>
+<p id="msg" role="status" aria-live="polite"></p>
+</main>
+
+<script>
+"use strict";
+/* [phase, phase subtitle, [[title, how], ...]] */
+var PHASES=[
+["Identity","Decide who you are before you build anything around it.",[
+ ["Pick your name and handle","Say it out loud 10 times. If it's hard to say or spell, chat will mangle it forever — shorten it."],
+ ["Check the handle is free everywhere","Search the exact name on YouTube, Twitch, X, and TikTok. Same handle on all four beats a perfect name on one."],
+ ["Write your one-line bio","Formula: who you are + what you stream + when. \"Nova — cozy horror games, Fri–Sun 8pm JST.\""],
+ ["Make your profile picture","Face big, background plain, readable at 40×40 px. Shrink it to thumbnail size to test before committing."],
+ ["Make banner / header art","Put your name, stream days, and timezone on it. That's the whole job — decoration is optional."]
+]],
+["Model & visuals","It doesn't need to be expensive. It needs to move and not break.",[
+ ["Choose your model type","PNGTuber (free, today), Live2D (weeks, costs money), or 3D/VRoid (free, heavier PC). Debuting soon beats debuting perfect."],
+ ["Test blink, mouth, and expressions","Record 30 seconds talking, laughing, and going quiet. Watch it back — stuck mouths and dead eyes show up here, not live."],
+ ["Set up tracking","Webcam + VTube Studio / VSeeFace, or phone face-tracking. Lock the camera at eye level; looking down at chat reads as looking away."],
+ ["Make a starting-soon screen","Your name, \"starting soon\", and music you have rights to. It covers the 5 minutes you're fixing audio."],
+ ["Make BRB and ending screens","One image each is enough. Ending screen = your socials + next stream day, big enough to screenshot."],
+ ["Build your overlay","Chat box, alerts, and a frame that doesn't cover gameplay corners. Test with a real game running underneath."]
+]],
+["Audio & tech","Viewers forgive bad video. They leave over bad audio.",[
+ ["Set mic level","Speak at stream volume; peaks should hit about −12 to −6 dB in OBS, never red. Too quiet is fixable, clipping is not."],
+ ["Turn on noise suppression + gate","OBS filters: Noise Suppression first, then Noise Gate. Clap test — if the clap echoes, move the mic closer and gain down."],
+ ["Balance game vs voice","Record a test with game audio at full chaos. Your voice must stay clearly on top without shouting."],
+ ["Run a private test stream","Stream unlisted for 15 minutes: talk, play, switch scenes, trigger an alert. Watch the VOD like a viewer."],
+ ["Check upload speed and bitrate","Run a speed test; set bitrate to ~60% of upload (e.g. 6000 kbps needs ~10 Mbps up). Dropped frames = lower it."],
+ ["Write title, category, tags template","Save a reusable title format: \"[DEBUT] First stream ever! | !socials\". Future-you at 7:58pm says thanks."]
+]],
+["Debut stream plan","Plan the show, not just the setup.",[
+ ["Write a 5-minute self-introduction","Name, what you love, what you'll stream, one weird fact. Rehearse out loud twice — reading cold sounds like reading."],
+ ["Plan 3 segments","Intro → one main activity → Q&A or a game chat can join. Each segment needs an ending so the stream never drifts."],
+ ["Prep answers to obvious questions","\"Why VTubing?\" \"What games?\" \"Schedule?\" Write 2-sentence answers now; debut-day nerves will blank you."],
+ ["Set chat rules and moderation","Turn on slow mode / follower mode if nervous, pin 3 rules max, and give one trusted person mod before you go live."],
+ ["Set up chat commands","!socials, !schedule, !rules minimum. Test each one yourself in your own chat before debut."],
+ ["Announce date and time","Post it everywhere with timezone (\"Sat 8pm JST / 11am UTC\"). Pin it. Post again the day before, and 1 hour before."]
+]],
+["After debut","The debut is an ad for stream #2.",[
+ ["Post your weekly schedule","Same days, same time, even if it's only twice a week. Predictability is how strangers become regulars."],
+ ["Clip the best moment","Within 24 hours, while you remember timestamps. One good 30-second clip beats a full VOD nobody opens."],
+ ["Thank viewers publicly","One post: thanks + one specific moment + when stream #2 is. Specific beats generic every time."],
+ ["Write down 3 fixes","Audio, pacing, overlay — pick the 3 that actually hurt. Fix those before stream #2; ignore the rest for now."]
+]]
+];
+
+var KEY="mainin-debut-checklist-v2";
+var flat=[]; /* ids like "0-2" */
+PHASES.forEach(function(p,pi){p[2].forEach(function(_,ii){flat.push(pi+"-"+ii);});});
+
+function loadInitial(){
+  var q=new URLSearchParams(location.search);
+  var state={done:{},name:"",date:""};
+  if(q.has("done")||q.has("name")||q.has("date")){
+    (q.get("done")||"").split(",").forEach(function(id){if(id)state.done[id]=true;});
+    state.name=q.get("name")||""; state.date=q.get("date")||"";
+    return state;
+  }
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){var s=JSON.parse(raw); if(s&&typeof s==="object")return{done:s.done||{},name:s.name||"",date:s.date||""};}
+  }catch(e){}
+  return state;
+}
+var state=loadInitial();
+var nameEl=document.getElementById("name"), dateEl=document.getElementById("date");
+nameEl.value=state.name; dateEl.value=state.date;
+
+/* build list */
+var listEl=document.getElementById("list");
+var checkboxes={};
+PHASES.forEach(function(phase,pi){
+  var sec=document.createElement("section");
+  var head=document.createElement("div"); head.className="phase-head";
+  var h=document.createElement("h2"); h.textContent=phase[0];
+  var meta=document.createElement("span"); meta.className="phase-meta"; meta.id="phase-meta-"+pi;
+  head.appendChild(h); head.appendChild(meta);
+  sec.appendChild(head);
+  phase[2].forEach(function(item,ii){
+    var id=pi+"-"+ii;
+    var label=document.createElement("label"); label.className="item"; label.id="item-"+id;
+    var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!state.done[id];
+    cb.setAttribute("aria-label",item[0]);
+    var body=document.createElement("span"); body.className="body";
+    var t=document.createElement("span"); t.className="title"; t.textContent=item[0];
+    var how=document.createElement("span"); how.className="how"; how.textContent=item[1];
+    body.appendChild(t); body.appendChild(document.createElement("br")); body.appendChild(how);
+    label.appendChild(cb); label.appendChild(body);
+    if(cb.checked)label.classList.add("is-done");
+    cb.addEventListener("change",function(){
+      if(cb.checked)state.done[id]=true; else delete state.done[id];
+      label.classList.toggle("is-done",cb.checked);
+      save(); render();
+    });
+    checkboxes[id]=cb;
+    sec.appendChild(label);
+  });
+  listEl.appendChild(sec);
+});
+
+function save(){
+  state.name=nameEl.value.trim(); state.date=dateEl.value;
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+  var url=new URL(location.href);
+  var done=flat.filter(function(id){return state.done[id];});
+  if(done.length)url.searchParams.set("done",done.join(","));else url.searchParams.delete("done");
+  if(state.name)url.searchParams.set("name",state.name);else url.searchParams.delete("name");
+  if(state.date)url.searchParams.set("date",state.date);else url.searchParams.delete("date");
+  history.replaceState(null,"",url.toString());
+}
+
+function render(){
+  var done=flat.filter(function(id){return state.done[id];}).length;
+  var total=flat.length, pct=Math.round(done/total*100);
+  document.getElementById("bar").style.width=pct+"%";
+  document.getElementById("track").setAttribute("aria-valuenow",pct);
+  document.getElementById("count").textContent=done+" / "+total+" done";
+  document.getElementById("pct").textContent=pct+"%";
+  PHASES.forEach(function(phase,pi){
+    var d=phase[2].filter(function(_,ii){return state.done[pi+"-"+ii];}).length;
+    document.getElementById("phase-meta-"+pi).textContent=d+" / "+phase[2].length+(d===phase[2].length?" ✓":"");
+  });
+  /* next move = first unchecked, in order */
+  var nextId=null;
+  for(var i=0;i<flat.length;i++){if(!state.done[flat[i]]){nextId=flat[i];break;}}
+  flat.forEach(function(id){document.getElementById("item-"+id).classList.toggle("is-next",id===nextId);});
+  var box=document.getElementById("nextBox");
+  if(nextId){
+    var p=nextId.split("-"), item=PHASES[+p[0]][2][+p[1]];
+    box.classList.remove("done-all");
+    box.querySelector(".tag").textContent="Next";
+    document.getElementById("nextTitle").textContent=item[0];
+    document.getElementById("nextHow").textContent=item[1];
+  }else{
+    box.classList.add("done-all");
+    box.querySelector(".tag").textContent="Ready";
+    document.getElementById("nextTitle").textContent=(state.name?state.name+", you":"You")+" are ready to debut.";
+    document.getElementById("nextHow").textContent="Everything is ticked. Go live — stream #2 is where it actually starts.";
+  }
+  /* countdown */
+  var cd=document.getElementById("countdown");
+  if(state.date){
+    var target=new Date(state.date+"T00:00:00"), now=new Date(); now.setHours(0,0,0,0);
+    var days=Math.round((target-now)/86400000);
+    cd.textContent=days>1?days+" days to debut":days===1?"Tomorrow. Deep breath.":days===0?"Today. Go live.":Math.abs(days)+" days since debut — how did it go?";
+  }else cd.textContent="";
+}
+
+function remainingText(){
+  var who=state.name?state.name+"'s ":"";
+  var lines=["# "+who+"VTuber Debut Checklist"+(state.date?" — debut "+state.date:""),""];
+  var any=false;
+  PHASES.forEach(function(phase,pi){
+    var rows=phase[2].map(function(item,ii){
+      return "- ["+(state.done[pi+"-"+ii]?"x":" ")+"] "+item[0]+"\n  How: "+item[1];
+    });
+    lines.push("## "+phase[0]); lines=lines.concat(rows); lines.push("");
+    if(phase[2].some(function(_,ii){return !state.done[pi+"-"+ii];}))any=true;
+  });
+  if(!any)lines.push("All done. Ready to debut!");
+  return lines.join("\n");
+}
+function copyText(text,ok){
+  var msg=document.getElementById("msg");
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");msg.textContent=ok;}catch(e){msg.textContent="Copy failed — use Download .md instead.";}
+    ta.remove();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(function(){msg.textContent=ok;},fallback);
+  else fallback();
+}
+
+nameEl.addEventListener("input",function(){save();render();});
+dateEl.addEventListener("change",function(){save();render();});
+document.getElementById("copyShare").addEventListener("click",function(){
+  save(); copyText(location.href,"Share link copied — it carries your name, date, and ticks.");
+});
+document.getElementById("copyRemaining").addEventListener("click",function(){
+  copyText(remainingText(),"Full checklist copied as Markdown.");
+});
+document.getElementById("download").addEventListener("click",function(){
+  var blob=new Blob([remainingText()],{type:"text/markdown"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=(state.name?state.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-":"")+"debut-checklist.md";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  document.getElementById("msg").textContent="Downloaded. Tick things off anywhere.";
+});
+document.getElementById("print").addEventListener("click",function(){window.print();});
+document.getElementById("reset").addEventListener("click",function(){
+  state.done={};
+  flat.forEach(function(id){
+    checkboxes[id].checked=false;
+    document.getElementById("item-"+id).classList.remove("is-done");
+  });
+  save(); render();
+  document.getElementById("msg").textContent="Ticks cleared. Name and date kept.";
+});
+render();
+</script>
+</body>
+</html>
