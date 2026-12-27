@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Chat Quest — MAININ Lab</title>
+<meta name="description" content="One quest for today's stream chat. Same quest for everyone today — reroll, filter, and download it as a shareable card.">
+<style>
+:root{--board:#2a1c10;--paper:#f6ecd4;--ink:#241a0e;--cream:#f3e9d2;
+--muted:#b8a888;--mustard:#e0a51c;--line:#4a3823;
+--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--board);color:var(--cream);font-family:var(--sans);line-height:1.45}
+main{max-width:760px;margin:0 auto;padding:36px 22px 56px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--muted);font-size:13px;font-weight:400;margin-left:8px}
+#topDate{color:var(--muted);font-size:13px;white-space:nowrap}
+.purpose{color:var(--muted);font-size:14px;margin:6px 0 0}
+.ticket{background:var(--paper);color:var(--ink);padding:34px 36px 30px;margin-top:28px}
+#status{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#8a6d1f;margin:0}
+#quest{font-family:var(--serif);font-size:clamp(30px,5.6vw,46px);line-height:1.16;font-weight:700;
+letter-spacing:-.01em;margin:16px 0 18px;overflow-wrap:break-word}
+.meta{font-size:13px;color:#6d5a38}
+#difficulty{font-weight:700;color:var(--ink)}
+.reward,.run{margin:20px 0 0;font-size:15.5px;max-width:56ch}
+.reward b,.run b{display:block;font-size:11px;font-weight:700;text-transform:uppercase;
+letter-spacing:.1em;color:#8a6d1f;margin-bottom:3px}
+.controls{display:grid;grid-template-columns:1fr 1.5fr;gap:26px;margin-top:34px;align-items:start}
+.group-label{font-size:12px;color:var(--muted);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:13px;font-weight:700;padding:8px 13px;border:1px solid var(--line);
+background:transparent;color:var(--cream);border-radius:0;cursor:pointer}
+.chip:hover{border-color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--mustard);border-color:var(--mustard);color:var(--ink)}
+.name-row{grid-column:1/-1;display:flex;align-items:baseline;gap:14px}
+.name-row label{font-size:12px;color:var(--muted);white-space:nowrap}
+.name-row input{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:700;background:transparent;
+border:0;border-bottom:1px solid var(--line);color:var(--cream);padding:4px 1px;border-radius:0}
+.name-row input:focus{outline:none;border-bottom:2px solid var(--mustard)}
+.name-row input::placeholder{color:#8a7a5c;font-weight:400;font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+button.act{font:inherit;font-weight:700;font-size:13px;padding:12px 16px;border:1px solid var(--mustard);
+background:var(--mustard);color:var(--ink);cursor:pointer;border-radius:0}
+button.act.ghost{background:transparent;color:var(--cream);border-color:var(--line)}
+button.act:hover{opacity:.85}
+#msg{min-height:22px;color:var(--mustard);font-weight:700;font-size:14px;margin:14px 0 0}
+canvas{display:none}
+@media(max-width:600px){
+ main{padding:24px 16px 44px}
+ .ticket{padding:26px 22px 24px}
+ .controls{grid-template-columns:1fr}
+ .actions button.act{flex:1 1 44%}
+ .name-row{flex-direction:column;gap:4px;align-items:stretch}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="head"><h1>Daily Chat Quest<span>MAININ Lab</span></h1><span id="topDate">—</span></div>
+<p class="purpose">One quest for today's stream chat — the same one for everyone today.</p>
+
+<article class="ticket" id="ticket" aria-live="polite">
+  <p id="status">Today's quest</p>
+  <p id="quest">Loading…</p>
+  <div class="meta"><span id="difficulty">—</span> · <span id="type">—</span></div>
+  <p class="reward"><b>Reward</b><span id="reward">—</span></p>
+  <p class="run"><b>Run it</b><span id="run">—</span></p>
+</article>
+
+<div class="controls">
+  <div>
+    <p class="group-label">Difficulty</p>
+    <div class="chips" id="diffChips" role="group" aria-label="Difficulty filter"></div>
+  </div>
+  <div>
+    <p class="group-label">Quest type</p>
+    <div class="chips" id="catChips" role="group" aria-label="Quest type filter"></div>
+  </div>
+  <div class="name-row">
+    <label for="name">Streamer name</label>
+    <input id="name" type="text" maxlength="32" placeholder="Optional — goes on the card" autocomplete="off">
+  </div>
+</div>
+
+<div class="actions">
+  <button class="act" id="reroll" type="button">Pull another quest</button>
+  <button class="act ghost" id="download" type="button">Download card PNG</button>
+  <button class="act ghost" id="copy" type="button">Copy quest text</button>
+  <button class="act ghost" id="share" type="button">Share</button>
+  <button class="act ghost" id="today" type="button">Back to today's</button>
+</div>
+<p id="msg" role="status" aria-live="polite"></p>
+</main>
+<canvas id="card" width="1080" height="1350"></canvas>
+
+<script>
+"use strict";
+/* [difficulty, category, quest, reward, how to run it] */
+var QUESTS=[
+["Easy","Chat","Say hello using only emotes. No words allowed.","First 5 get a shout-out by name.","Give chat 60 seconds, then read the best ones aloud."],
+["Easy","Chat","Drop your mood right now as exactly one emoji.","Streamer has to guess what it means.","Pick 3 at random and guess before they explain."],
+["Easy","Chat","Name a song that belongs on the break playlist.","One pick actually gets played on break.","Take the first 10, let chat vote with emotes."],
+["Easy","Kindness","Compliment the person who chatted right before you.","Warmest compliment gets pinned.","Pin it live so everyone sees the standard."],
+["Easy","Kindness","Thank a mod, lurker, or regular by name — and say why.","Thanked people get a heart in chat.","Read a few aloud; lurkers rarely hear their name."],
+["Easy","Prediction","Next round: win or lose? Vote WIN or LOSE now.","Correct side gets bragging rights.","Lock votes before the round starts. No edits."],
+["Easy","Chaos","Everyone type the same emote at once. Flood the chat.","Biggest flood screenshot becomes the thumbnail.","Count down from 3 out loud, then screenshot."],
+["Easy","Story","Give the streamer a fake job title. Best one sticks for today.","Winning title goes in the stream title.","Pick 3 finalists, chat votes."],
+["Normal","Chat","Describe the stream so far in exactly 5 words.","Best 5 words become the clip title.","Wrong word counts get read out and disqualified."],
+["Normal","Chat","Ask the streamer one question they'd never expect.","Best question gets a real answer on stream.","Star the good ones; answer 3 max."],
+["Normal","Challenge","Word chain: each message starts with the last letter of the one before. Reach 15.","Combo breakers restart the count.","You call the count out loud. Slow mode helps."],
+["Normal","Challenge","Spell a secret word one letter per person, in order, no mistakes.","Finish it to unlock a streamer dare.","Whisper the word to a mod; they judge the order."],
+["Normal","Prediction","Guess the exact minute something funny happens. Closest wins.","Winner picks a word for the next stream title.","Collect guesses for 2 minutes, then lock them."],
+["Normal","Prediction","Predict the streamer's next death / fail: how, and when?","Closest prediction gets clipped and credited.","Screenshot predictions so nobody rewrites history."],
+["Normal","Story","Build a story one sentence at a time. 10 sentences, no planning.","Streamer reads the final story aloud, in character.","Copy each sentence into a doc as it lands."],
+["Normal","Story","Chat writes the streamer's dating profile. One line each.","Best line goes in the channel bio for a week.","Keep it kind; mod anything that isn't."],
+["Normal","Kindness","Write a one-line pep talk for someone having a bad day.","Best pep talk gets pinned for the whole stream.","Read the top 3 slowly. Mean it."],
+["Normal","Chaos","Chat controls the streamer's next 5 decisions by vote. Any decisions.","Survive all 5 and chat picks the ending song.","Poll each decision; streamer must obey the winner."],
+["Normal","Chaos","Rename everything on screen. Chat names the chair, the plant, the overlay.","Best names stay for the rest of the stream.","Label them live with a text source if you can."],
+["Hard","Challenge","No letter E in chat for 3 minutes. One slip resets the timer.","Survive it and the streamer does a voice impression.","Mod watches; streamer counts down the last 10 seconds."],
+["Hard","Challenge","Get 20 different people to type the same secret phrase within 60 seconds.","Success unlocks a bonus segment.","Reveal the phrase only when the timer starts."],
+["Hard","Challenge","Every message must rhyme with the streamer's last word. 2 minutes.","Longest rhyme chain gets clipped.","Streamer ends sentences with easy words. Or cruel ones."],
+["Hard","Prediction","Predict 3 things that will happen this stream. All 3 must come true.","Perfect predictors get VIP-for-a-day energy.","Pin predictions; check them at the end, live."],
+["Hard","Prediction","Call the exact final score / placement / time before it starts.","Exact callers get their name in the next title.","One guess per person. Screenshot the guesses."],
+["Hard","Story","Tell the streamer's origin story — every sentence a lie except one.","Streamer must find the true sentence.","Chat coordinates the lie; streamer gets 3 guesses."],
+["Hard","Story","Write a 6-sentence horror story, one sentence per chatter, set in this stream.","Streamer reads it in the dark with lights off.","Dim the room before reading. Commit to it."],
+["Hard","Chat","Debate: chat argues both sides of a silly question. Streamer judges.","Winning side picks the next game / song.","Assign sides by username first letter. 5 minutes."],
+["Hard","Chat","Teach the streamer something real in one message. No links.","Most mind-blowing fact wins a shout-out + clip.","Streamer must repeat it back correctly to count."],
+["Hard","Chaos","Chat writes the streamer's script for 2 minutes. Streamer reads it verbatim.","Funniest line becomes a channel emote idea.","Mod filters first. Streamer reads what's pinned."],
+["Hard","Chaos","Silent stream: streamer can't talk for 3 minutes. Chat narrates everything.","Best narrator gets mod-for-a-day energy.","Streamer communicates only by pointing and emotes."],
+["Easy","Prediction","How many minutes until the streamer says their catchphrase / a banned word?","Closest guess wins the next shout-out.","Pick the word together first. Start the clock."],
+["Easy","Story","One word each: build the stream title for tomorrow.","The final title actually gets used tomorrow.","Stop at 8 words, whatever it says."],
+["Normal","Kindness","Shout out a small streamer you love and what they do.","Three get read aloud with their handle.","No self-promo. Genuine picks only."],
+["Hard","Kindness","Chat writes a thank-you letter to the streamer's past self. One line each.","Streamer reads the whole letter at the end.","Save every line. This one lands harder than expected."],
+["Normal","Challenge","Alphabet game: messages must start A, then B, then C… all the way to Z.","Reach Z and the streamer owes chat a dare.","One letter per person. Skips restart that letter."],
+["Easy","Chaos","Rate the streamer's outfit / setup / vibe out of 10. Decimals allowed.","Average score goes on screen for the rest of stream.","Collect for 60 seconds, announce the average."]
+];
+var DIFFS=["Any","Easy","Normal","Hard"];
+var CATS=["Any","Chat","Challenge","Prediction","Story","Kindness","Chaos"];
+var filter={diff:"Any",cat:"Any"};
+var current=null, currentIdx=-1, isDaily=true, recent=[];
+
+function hashSeed(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function todayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function prettyDate(){return new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});}
+
+var nameEl=document.getElementById("name");
+try{nameEl.value=localStorage.getItem("mainin-chat-quest-name")||"";}catch(e){}
+
+function show(idx,daily){
+  currentIdx=idx; current=QUESTS[idx]; isDaily=daily;
+  document.getElementById("status").textContent=daily?"Today's quest":"Rerolled quest";
+  document.getElementById("quest").textContent=current[2];
+  var diffEl=document.getElementById("difficulty"); diffEl.textContent=current[0]; diffEl.dataset.level=current[0].toLowerCase();
+  document.getElementById("type").textContent=current[1];
+  document.getElementById("reward").textContent=current[3];
+  document.getElementById("run").textContent=current[4];
+}
+function dailyIdx(){
+  var rng=mulberry32(hashSeed("mainin-chat-quest-"+todayKey()));
+  return Math.floor(rng()*QUESTS.length);
+}
+function pool(){
+  return QUESTS.map(function(q,i){return i;}).filter(function(i){
+    return (filter.diff==="Any"||QUESTS[i][0]===filter.diff)&&(filter.cat==="Any"||QUESTS[i][1]===filter.cat);
+  });
+}
+function setMsg(t){document.getElementById("msg").textContent=t;}
+
+function buildChips(elId,values,key){
+  var el=document.getElementById(elId);
+  values.forEach(function(v){
+    var b=document.createElement("button");
+    b.type="button"; b.className="chip"; b.textContent=v;
+    b.setAttribute("aria-pressed",filter[key]===v?"true":"false");
+    b.addEventListener("click",function(){
+      filter[key]=v;
+      el.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",c===b?"true":"false");});
+      reroll();
+    });
+    el.appendChild(b);
+  });
+}
+function reroll(){
+  var p=pool();
+  if(!p.length){setMsg("No quests match that filter — try Any.");return;}
+  var fresh=p.filter(function(i){return i!==currentIdx&&recent.indexOf(i)===-1;});
+  var choices=fresh.length?fresh:p.filter(function(i){return i!==currentIdx;});
+  if(!choices.length)choices=p;
+  var next=choices[Math.floor(Math.random()*choices.length)];
+  recent.push(next); if(recent.length>8)recent.shift();
+  show(next,false);
+  setMsg(p.length+" quest"+(p.length===1?"":"s")+" in this filter.");
+}
+buildChips("diffChips",DIFFS,"diff");
+buildChips("catChips",CATS,"cat");
+
+nameEl.addEventListener("input",function(){
+  try{localStorage.setItem("mainin-chat-quest-name",nameEl.value.trim());}catch(e){}
+});
+document.getElementById("reroll").addEventListener("click",reroll);
+document.getElementById("today").addEventListener("click",function(){
+  show(dailyIdx(),true);
+  setMsg("Back to today's quest — same for everyone today ("+prettyDate()+").");
+});
+
+function questText(){
+  var n=nameEl.value.trim();
+  return "Daily Chat Quest — "+prettyDate()+(n?" ("+n+"'s chat)":"")+"\n"+
+    "["+current[0]+" · "+current[1]+"] "+current[2]+"\n"+
+    "Reward: "+current[3]+"\nRun it: "+current[4];
+}
+function copyText(text,ok){
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");setMsg(ok);}catch(e){setMsg("Copy failed on this browser.");}
+    ta.remove();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(function(){setMsg(ok);},fallback);
+  else fallback();
+}
+document.getElementById("copy").addEventListener("click",function(){copyText(questText(),"Quest copied — paste it in chat or your post.");});
+
+/* ---- shareable card PNG (1080×1350) ---- */
+function wrap(ctx,text,maxWidth){
+  var words=text.split(" "),lines=[],line="";
+  words.forEach(function(w){
+    var test=line?line+" "+w:w;
+    if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=w;}
+    else line=test;
+  });
+  if(line)lines.push(line);
+  return lines;
+}
+function drawCard(){
+  var c=document.getElementById("card"),ctx=c.getContext("2d");
+  var W=1080,H=1350,PAD=150,ink="#241a0e",paper="#f6ecd4",red="#b02a14";
+  var stamp={Easy:"#2e6b34",Normal:"#9a6206",Hard:red}[current[0]]||red;
+  /* board */
+  ctx.fillStyle="#2a1c10";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#241709";
+  for(var x=180;x<W;x+=180)ctx.fillRect(x,0,5,H);
+  /* pinned notice, slightly crooked */
+  ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-0.009);ctx.translate(-W/2,-H/2);
+  ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(82,88,W-140,H-140);
+  ctx.fillStyle=paper;ctx.fillRect(64,64,W-128,H-128);
+  /* pin */
+  ctx.fillStyle=red;ctx.beginPath();ctx.arc(W/2,102,25,0,7);ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.arc(W/2+8,112,17,0,7);ctx.fill();
+  ctx.fillStyle=red;ctx.beginPath();ctx.arc(W/2-3,97,19,0,7);ctx.fill();
+  ctx.fillStyle=ink;
+  /* header */
+  ctx.font="800 32px 'Courier New',monospace";
+  ctx.fillText((isDaily?"TODAY'S QUEST":"CHAT QUEST"),PAD,196);
+  ctx.textAlign="right";
+  ctx.fillText("NO. "+String(currentIdx+1).padStart(2,"0")+" / "+QUESTS.length,W-PAD,196);
+  ctx.textAlign="left";
+  ctx.fillRect(PAD,222,W-PAD*2,4);
+  /* quest, auto-fit */
+  var size=88,lines;
+  do{
+    ctx.font="700 "+size+"px Georgia,serif";
+    lines=wrap(ctx,current[2],W-PAD*2);
+    size-=6;
+  }while(lines.length>4&&size>44);
+  var lh=(size+6)*1.16,y=336;
+  lines.forEach(function(l){ctx.fillText(l,PAD,y);y+=lh;});
+  /* difficulty stamp + type tag (rectangles, no pills) */
+  y+=30;
+  ctx.font="900 36px 'Courier New',monospace";
+  var dLabel=current[0].toUpperCase(),dW=ctx.measureText(dLabel).width+64;
+  ctx.save();ctx.translate(PAD+dW/2,y+34);ctx.rotate(-0.055);
+  ctx.strokeStyle=stamp;ctx.lineWidth=5;ctx.strokeRect(-dW/2,-34,dW,68);
+  ctx.lineWidth=2;ctx.strokeRect(-dW/2+7,-27,dW-14,54);
+  ctx.fillStyle=stamp;ctx.textAlign="center";ctx.fillText(dLabel,0,13);ctx.restore();
+  ctx.textAlign="left";ctx.fillStyle=ink;
+  var tLabel=current[1].toUpperCase(),tW=ctx.measureText(tLabel).width+78,tX=PAD+dW+34;
+  ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.strokeRect(tX,y,tW,68);
+  ctx.beginPath();ctx.arc(tX+30,y+34,9,0,7);ctx.stroke();
+  ctx.fillText(tLabel,tX+54,y+47);
+  /* reward + run */
+  y+=150;
+  ctx.fillStyle=red;ctx.font="800 29px 'Courier New',monospace";
+  ctx.fillText("REWARD",PAD,y);y+=54;
+  ctx.fillStyle=ink;ctx.font="400 42px Helvetica,Arial,sans-serif";
+  wrap(ctx,current[3],W-PAD*2).forEach(function(l){ctx.fillText(l,PAD,y);y+=54;});
+  y+=40;
+  ctx.font="800 29px 'Courier New',monospace";
+  ctx.fillText("RUN IT",PAD,y);y+=54;
+  ctx.font="400 42px Helvetica,Arial,sans-serif";
+  wrap(ctx,current[4],W-PAD*2).forEach(function(l){ctx.fillText(l,PAD,y);y+=54;});
+  /* footer */
+  var n=nameEl.value.trim();
+  ctx.fillRect(PAD,H-196,W-PAD*2,4);
+  ctx.font="800 31px 'Courier New',monospace";
+  ctx.fillText((n?("FOR "+n.toUpperCase()+"'S CHAT"):"FOR TODAY'S CHAT"),PAD,H-128);
+  ctx.textAlign="right";
+  ctx.fillText("MAININ",W-PAD,H-128);
+  ctx.textAlign="left";
+  ctx.font="400 30px Helvetica,Arial,sans-serif";
+  ctx.fillText(prettyDate(),PAD,H-74);
+  ctx.restore();
+  return c;
+}
+document.getElementById("download").addEventListener("click",function(){
+  var c=drawCard();
+  c.toBlob(function(blob){
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="chat-quest-"+todayKey()+"-no"+(currentIdx+1)+".png";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    setMsg("Card downloaded (1080×1350) — post it anywhere.");
+  },"image/png");
+});
+document.getElementById("share").addEventListener("click",function(){
+  var text=questText();
+  var c=drawCard();
+  c.toBlob(function(blob){
+    var file=null;
+    try{file=new File([blob],"chat-quest.png",{type:"image/png"});}catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({title:"Daily Chat Quest",text:text,files:[file]}).catch(function(){});
+    }else if(navigator.share){
+      navigator.share({title:"Daily Chat Quest",text:text}).catch(function(){});
+    }else copyText(text,"Share not available here — quest copied instead. Card is under Download.");
+  },"image/png");
+});
+
+document.getElementById("topDate").textContent=prettyDate();
+show(dailyIdx(),true);
+</script>
+</body>
+</html>
